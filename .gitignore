@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+client/dist/
+server/uploads/*
+!server/uploads/.gitkeep
+test-results/
+playwright-report/
+*.log
+*.pem
+*.key
+.DS_Store
+Thumbs.db

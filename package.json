@@ -1,0 +1,31 @@
+{
+  "name": "jobpilot-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JobPilot AI – Fully Autonomous AI Job Discovery & Application Platform",
+  "type": "module",
+  "workspaces": [
+    "server",
+    "worker",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WORKER,UI -c cyan,magenta,green \"npm --workspace=server run dev\" \"npm --workspace=worker run dev\" \"npm --workspace=client run dev\"",
+    "start:server": "npm --workspace=server start",
+    "start:worker": "npm --workspace=worker start",
+    "build:client": "npm --workspace=client run build",
+    "seed": "node scripts/seed.js",
+    "reset-demo": "node scripts/reset-demo.js",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0",
+    "concurrently": "^9.1.2",
+    "mongodb-memory-server": "^10.1.4",
+    "supertest": "^7.0.0",
+    "vitest": "^3.0.8"
+  }
+}
