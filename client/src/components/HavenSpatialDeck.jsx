@@ -1239,6 +1239,7 @@ export function JobPilotSpatialDeck({
                 id="quick-name"
                 name="name"
                 type="text"
+                autoComplete="name"
                 data-testid="quick-app-name"
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
@@ -1255,6 +1256,7 @@ export function JobPilotSpatialDeck({
                 id="quick-email"
                 name="email"
                 type="email"
+                autoComplete="email"
                 data-testid="quick-app-email"
                 value={formEmail}
                 onChange={(e) => setFormEmail(e.target.value)}
@@ -1277,6 +1279,7 @@ export function JobPilotSpatialDeck({
                   id="quick-job-link"
                   name="jobLink"
                   type="url"
+                  autoComplete="url"
                   data-testid="quick-app-job-link"
                   value={formJobLink}
                   onChange={(e) => setFormJobLink(e.target.value)}
