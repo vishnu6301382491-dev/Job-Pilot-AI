@@ -19,7 +19,9 @@ api.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err?.response?.status === 401) {
-      const currentPath = window.location.pathname;
+      const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+      const rawPath = window.location.pathname;
+      const currentPath = base && rawPath.startsWith(base) ? rawPath.slice(base.length) || '/' : rawPath;
       if (!['/login', '/register', '/forgot-password', '/reset-password', '/'].includes(currentPath)) {
         localStorage.removeItem('jobpilot_token');
       }

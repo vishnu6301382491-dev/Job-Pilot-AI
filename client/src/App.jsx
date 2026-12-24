@@ -60,7 +60,7 @@ export default function App() {
           <AgentProvider>
             <HavenRoomBackdrop />
             <HavenToast />
-            <BrowserRouter>
+            <BrowserRouter basename={import.meta.env.BASE_URL}>
             <Suspense fallback={<PageFallback />}>
               <Routes>
                 {/* Public Routes */}

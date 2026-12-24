@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 export const WORKSPACE_ASSETS = {
-  backdropImage: '/workspace-bg.jpg',
+  backdropImage: `${import.meta.env.BASE_URL}workspace-bg.jpg`,
 };
 
 export const JOB_TRACKER_TABS = {
