@@ -81,7 +81,7 @@ export function LandingPage() {
   };
 
   return (
-    <div className="haven-shell haven-stage relative z-10 min-h-screen w-full overflow-x-hidden px-3 sm:px-6 py-4 sm:py-6">
+    <div className="haven-shell haven-stage relative z-10 min-h-screen w-full overflow-x-clip px-3 sm:px-6 py-4 sm:py-6">
       <div className="haven-stage-tilt max-w-6xl mx-auto space-y-6">
         {/* Top Floating Glass Header */}
         <header className="sticky top-3 z-40 glass rounded-full px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
