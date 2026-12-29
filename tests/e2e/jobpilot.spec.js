@@ -604,15 +604,34 @@ test.describe('JobPilot AI End-to-End Browser Verification', () => {
     await page.getByTestId('prep-play-btn').click();
     await expect(page.getByTestId('prep-play-btn')).toContainText('Play');
 
+    // Agent Fill Apply Link button populates & cycles jobs, focuses Name when empty, and refreshes cover letter
+    await page.getByTestId('agent-fill-link-btn').click();
+    const firstAgentLink = await page.getByTestId('quick-app-job-link').inputValue();
+    expect(firstAgentLink).toMatch(/^https?:\/\//);
+    await expect(page.getByTestId('quick-app-name')).toBeFocused();
+    await page.getByTestId('agent-fill-link-btn').click();
+    const secondAgentLink = await page.getByTestId('quick-app-job-link').inputValue();
+    expect(secondAgentLink).toMatch(/^https?:\/\//);
+    expect(secondAgentLink).not.toBe(firstAgentLink);
+
     // Quick Application Form validation & submission on Landing (name, email, resume upload, job link, cover letter)
     await page.getByTestId('quick-app-job-link').fill('');
     await page.getByTestId('quick-app-submit').click();
     await expect(page.getByTestId('quick-app-status')).toContainText(
       'Please enter your name, email, and a valid job link'
     );
+    await expect(page.getByTestId('quick-app-name')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByTestId('quick-app-email')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByTestId('quick-app-job-link')).toHaveAttribute('aria-invalid', 'true');
 
     await page.getByTestId('quick-app-name').fill('Aarav Sharma');
     await page.getByTestId('quick-app-email').fill('aarav@example.com');
+    await page.getByTestId('quick-app-job-link').fill('not-a-valid-url');
+    await page.getByTestId('quick-app-submit').click();
+    await expect(page.getByTestId('quick-app-job-link')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByTestId('quick-app-status')).toContainText(
+      'Please enter your name, email, and a valid job link'
+    );
     await page.getByTestId('quick-app-resume').setInputFiles({
       name: 'aarav_resume.txt',
       mimeType: 'text/plain',
@@ -621,7 +640,7 @@ test.describe('JobPilot AI End-to-End Browser Verification', () => {
     await page.getByTestId('quick-app-job-link').fill('https://careers.linearflow.example/jobs/swe');
     await page.getByTestId('quick-app-cover-letter').fill('Excited to contribute to LinearFlow AI.');
     await page.getByTestId('quick-app-submit').click();
-    await expect(page.getByTestId('quick-app-status')).toContainText('Application packet prepared');
+    await expect(page.getByTestId('quick-app-status')).toContainText('Preview packet prepared');
 
     // 2. Enter Demo -> Dashboard and verify spatial deck + JobPilot KPIs + zero smart-home strings
     await page.getByRole('button', { name: /Try Live Demo/i }).click();

@@ -36,7 +36,19 @@ import {
 } from '../context/SpatialContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api, getApiErrorMessage } from '../services/api.js';
-import { deriveJobFromUrl } from '../utils/urlUtils.js';
+import { deriveJobFromUrl, safeExternalHref } from '../utils/urlUtils.js';
+
+function buildRoleCoverLetter(job, candidateName = '') {
+  const nameLine = candidateName.trim() || 'Candidate';
+  const title = job?.title || 'the open role';
+  const company = job?.company || 'your team';
+  return `Dear Hiring Team at ${company},
+
+I am writing to express my interest in the ${title} position at ${company}. I have prepared my resume and application details through JobPilot AI and would welcome the opportunity to discuss how my background aligns with this role.
+
+Best regards,
+${nameLine}`;
+}
 
 const TAB_ITEMS = [
   { id: 'favorites', label: 'Favorites', icon: Heart },
@@ -345,6 +357,7 @@ export function JobPilotSpatialDeck({
     const trimmed = letterDraft.trim() || coverLetterText;
     setCoverLetterText(trimmed);
     setFormCoverLetter(trimmed);
+    setCoverLetterCustomized(true);
     setIsEditingLetter(false);
     showHavenToast('Cover letter updated');
   };
@@ -364,51 +377,177 @@ export function JobPilotSpatialDeck({
 
   // Quick Application Form state
   const formRef = useRef(null);
+  const nameInputRef = useRef(null);
+  const emailInputRef = useRef(null);
   const jobLinkInputRef = useRef(null);
   const resumeInputRef = useRef(null);
+  const agentPickIdxRef = useRef(0);
   const [formName, setFormName] = useState(user?.name || '');
   const [formEmail, setFormEmail] = useState(user?.email || '');
   const [formJobLink, setFormJobLink] = useState('');
   const [formResumeFile, setFormResumeFile] = useState(null);
   const [formCoverLetter, setFormCoverLetter] = useState(coverLetterText);
+  const [coverLetterCustomized, setCoverLetterCustomized] = useState(false);
+  const [autoQueueAfterPrep, setAutoQueueAfterPrep] = useState(Boolean(isAutonomousOn));
   const [formBusy, setFormBusy] = useState(false);
+  const [formErrors, setFormErrors] = useState({ name: false, email: false, jobLink: false });
   const [formStatus, setFormStatus] = useState({ type: '', message: '' });
+
+  useEffect(() => {
+    if (mode === 'dashboard' && typeof isAutonomousOn === 'boolean') {
+      setAutoQueueAfterPrep(isAutonomousOn);
+    }
+  }, [isAutonomousOn, mode]);
 
   useEffect(() => {
     if (user?.name && !formName) setFormName(user.name);
     if (user?.email && !formEmail) setFormEmail(user.email);
   }, [user?.email, user?.name, formEmail, formName]);
 
+  const focusFirstMissingField = (errs) => {
+    if (errs.name) nameInputRef.current?.focus({ preventScroll: true });
+    else if (errs.email) emailInputRef.current?.focus({ preventScroll: true });
+    else if (errs.jobLink) jobLinkInputRef.current?.focus({ preventScroll: true });
+  };
+
+  const applySelectedJobToForm = (job, { sourceLabel = 'Quick Application' } = {}) => {
+    const safeUrl = safeExternalHref(job?.url || job?.originalUrl || '');
+    const targetUrl = safeUrl !== '#' ? safeUrl : 'https://careers.jobpilot.example/apply';
+    setFormJobLink(targetUrl);
+    if (user?.name && !formName.trim()) setFormName(user.name);
+    if (user?.email && !formEmail.trim()) setFormEmail(user.email);
+    if (!coverLetterCustomized) {
+      setFormCoverLetter(buildRoleCoverLetter(job, formName || user?.name || ''));
+    }
+    setFormErrors({ name: false, email: false, jobLink: false });
+    const missingName = !(formName.trim() || user?.name?.trim());
+    const missingEmail = !(formEmail.trim() || user?.email?.trim());
+    if (missingName || missingEmail) {
+      const missingParts = [missingName ? 'Full Name' : '', missingEmail ? 'Email Address' : ''].filter(
+        Boolean
+      );
+      setFormStatus({
+        type: 'info',
+        message: `${sourceLabel} filled apply link for ${job.title} at ${job.company}. Enter your ${missingParts.join(' and ')} to prepare the packet.`,
+      });
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      focusFirstMissingField({ name: missingName, email: missingEmail, jobLink: false });
+    } else {
+      setFormStatus({
+        type: 'info',
+        message: `${sourceLabel} filled apply link for ${job.title} at ${job.company}. Ready to prepare & submit.`,
+      });
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      jobLinkInputRef.current?.focus({ preventScroll: true });
+    }
+    showHavenToast(`${sourceLabel}: ${job.title} at ${job.company}`);
+  };
+
+  const handleAgentFillApplyLink = () => {
+    if (isAuthenticated && liveJobs.length > 0) {
+      const eligibleLive = liveJobs
+        .filter((j) => {
+          const safeUrl = safeExternalHref(j.originalUrl || '');
+          if (safeUrl === '#') return false;
+          if (/\/jobs\/search\/?/i.test(safeUrl)) return false;
+          if (/\.example(\/|$)/i.test(safeUrl)) return false;
+          const st = j.application?.status || '';
+          if (['Submitted', 'Skipped', 'Interview', 'Rejected', 'Offer Received'].includes(st)) {
+            return false;
+          }
+          if (/captcha|recaptcha|hcaptcha|no longer accepting/i.test(j.application?.skipReason || '')) {
+            return false;
+          }
+          if (j.match?.eligibilityStatus === 'Not Eligible') return false;
+          return true;
+        })
+        .sort((a, b) => (b.match?.overallScore ?? 0) - (a.match?.overallScore ?? 0));
+
+      if (eligibleLive.length === 0) {
+        setFormStatus({
+          type: 'info',
+          message:
+            'No unapplied eligible direct job links are available yet. Run Find Live Jobs in Job Discovery or paste a job URL manually.',
+        });
+        showHavenToast('No unapplied eligible job links found');
+        return;
+      }
+
+      const pick = eligibleLive[agentPickIdxRef.current % eligibleLive.length];
+      agentPickIdxRef.current += 1;
+      applySelectedJobToForm(
+        {
+          title: pick.title,
+          company: pick.company,
+          url: pick.originalUrl,
+        },
+        { sourceLabel: 'Agent' }
+      );
+      return;
+    }
+
+    const pool = (feedJobs.length > 0 ? feedJobs : SAMPLE_TRACKER_JOBS).filter(
+      (j) => safeExternalHref(j.url || '') !== '#'
+    );
+    if (pool.length === 0) {
+      setFormStatus({
+        type: 'info',
+        message: 'No sample jobs available to prefill. Paste any http(s) job link into Job Link.',
+      });
+      return;
+    }
+    const pick = pool[agentPickIdxRef.current % pool.length];
+    agentPickIdxRef.current += 1;
+    applySelectedJobToForm(pick, { sourceLabel: 'Agent (Demo Link)' });
+  };
+
   const handleApplyJobFromFeed = (job) => {
-    setFormJobLink(job.url || 'https://careers.jobpilot.example/apply');
     if (job.isLive && isAuthenticated) {
+      setFormJobLink(job.url || 'https://careers.jobpilot.example/apply');
       showHavenToast(`Opening application prep for ${job.title}`);
       navigate(`/applications/prepare/${job._id}`);
       return;
     }
-    showHavenToast(`Prefilled Quick Application for ${job.title} at ${job.company}`);
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    setTimeout(() => jobLinkInputRef.current?.focus(), 250);
+    applySelectedJobToForm(job, { sourceLabel: 'Quick Application' });
   };
 
   const handleQuickApplySubmit = async (e) => {
     e.preventDefault();
     setFormStatus({ type: '', message: '' });
 
-    if (!formName.trim() || !formEmail.trim() || !formJobLink.trim()) {
+    const nameTrim = formName.trim();
+    const emailTrim = formEmail.trim();
+    const linkTrim = formJobLink.trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrim);
+    const linkOk = safeExternalHref(linkTrim) !== '#';
+    const nextErrors = {
+      name: !nameTrim,
+      email: !emailOk,
+      jobLink: !linkOk,
+    };
+
+    if (nextErrors.name || nextErrors.email || nextErrors.jobLink) {
+      setFormErrors(nextErrors);
+      const missing = [
+        nextErrors.name ? 'Full Name' : '',
+        nextErrors.email ? (!emailTrim ? 'Email Address' : 'valid Email Address') : '',
+        nextErrors.jobLink ? 'valid http(s) Job Link' : '',
+      ].filter(Boolean);
       setFormStatus({
         type: 'error',
-        message: 'Please enter your name, email, and a valid job link to submit.',
+        message: `Please enter your name, email, and a valid job link to submit. (Missing/invalid: ${missing.join(', ')})`,
       });
+      focusFirstMissingField(nextErrors);
       return;
     }
+    setFormErrors({ name: false, email: false, jobLink: false });
 
     if (!isAuthenticated) {
       setFormStatus({
         type: 'success',
-        message: `Application packet prepared for ${formName.trim()} (${formJobLink.trim()}). Sign in or launch Live Demo to auto-submit!`,
+        message: `Preview packet prepared for ${nameTrim} (${linkTrim}). This static preview does not send real applications — run locally or sign in with a live backend to auto-apply.`,
       });
-      showHavenToast('Application packet ready — launch Demo or Sign In to submit');
+      showHavenToast('Preview packet ready — sign in locally to submit');
       return;
     }
 
@@ -437,6 +576,7 @@ export function JobPilotSpatialDeck({
       const jobId = savedJob?._id;
       const jobTitle = savedJob?.title || derived.title;
       const jobCompany = savedJob?.company || derived.company;
+      let queuedMessage = '';
       if (jobId) {
         const prepRes = await api.post('/applications/prepare', { jobId });
         const appId = prepRes.data?.application?._id;
@@ -444,6 +584,15 @@ export function JobPilotSpatialDeck({
           await api.put(`/applications/${appId}/answers`, {
             coverLetter: formCoverLetter.trim(),
           });
+        }
+        const isPlaceholder = /\.example(\/|$)/i.test(formJobLink.trim());
+        if (appId && autoQueueAfterPrep && !isPlaceholder) {
+          try {
+            const autoRes = await api.post(`/applications/${appId}/auto-apply`, {});
+            queuedMessage = autoRes.data?.message || 'Queued for Auto-Apply Agent.';
+          } catch (autoErr) {
+            queuedMessage = `Packet saved, but auto-apply could not queue: ${getApiErrorMessage(autoErr)}`;
+          }
         }
       }
 
@@ -454,9 +603,11 @@ export function JobPilotSpatialDeck({
 
       setFormStatus({
         type: 'success',
-        message: importRes.data?.duplicate
-          ? `Existing job matched — updated application packet for ${jobTitle} at ${jobCompany}. Review & submit anytime in Application Tracker.`
-          : `Application packet prepared for ${jobTitle} at ${jobCompany}. Review & submit anytime in Application Tracker.`,
+        message: queuedMessage
+          ? `${jobTitle} at ${jobCompany}: ${queuedMessage}`
+          : importRes.data?.duplicate
+            ? `Existing job matched — updated application packet for ${jobTitle} at ${jobCompany}. Review & submit anytime in Application Tracker.`
+            : `Application packet prepared for ${jobTitle} at ${jobCompany}. Review & submit anytime in Application Tracker.`,
       });
       showHavenToast(`Application prepared for ${jobTitle}`);
       await Promise.all([
@@ -1214,6 +1365,7 @@ export function JobPilotSpatialDeck({
         {/* Row 4: Quick Application Form */}
         <form
           ref={formRef}
+          noValidate
           onSubmit={handleQuickApplySubmit}
           data-testid="quick-application-form"
           className="haven-card rounded-3xl p-4 sm:p-5 space-y-4"
@@ -1225,9 +1377,18 @@ export function JobPilotSpatialDeck({
                 Quick Application Form
               </h3>
               <p className="text-xs text-[#E2E8E5]">
-                Upload your resume, paste a job link, and generate an ATS-ready application packet.
+                Upload your resume, paste a job link (or let the agent pick one), and generate an ATS-ready application packet.
               </p>
             </div>
+            <button
+              type="button"
+              data-testid="agent-fill-link-btn"
+              onClick={handleAgentFillApplyLink}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#8ef0d6]/40 bg-[#8ef0d6]/12 hover:bg-[#8ef0d6]/20 px-3.5 py-1.5 text-xs font-semibold text-[#e3fbb0] transition"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#8ef0d6]" />
+              Agent Fill Apply Link
+            </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1236,15 +1397,22 @@ export function JobPilotSpatialDeck({
                 Full Name
               </label>
               <input
+                ref={nameInputRef}
                 id="quick-name"
                 name="name"
                 type="text"
                 autoComplete="name"
+                aria-invalid={formErrors.name || undefined}
                 data-testid="quick-app-name"
                 value={formName}
-                onChange={(e) => setFormName(e.target.value)}
+                onChange={(e) => {
+                  setFormName(e.target.value);
+                  if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: false }));
+                }}
                 placeholder="Aarav Sharma"
-                className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-xs sm:text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#8ef0d6]"
+                className={`w-full rounded-xl border bg-black/35 px-3 py-2 text-xs sm:text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#8ef0d6] ${
+                  formErrors.name ? 'border-rose-400 ring-1 ring-rose-400' : 'border-white/25'
+                }`}
               />
             </div>
 
@@ -1253,15 +1421,22 @@ export function JobPilotSpatialDeck({
                 Email Address
               </label>
               <input
+                ref={emailInputRef}
                 id="quick-email"
                 name="email"
                 type="email"
                 autoComplete="email"
+                aria-invalid={formErrors.email || undefined}
                 data-testid="quick-app-email"
                 value={formEmail}
-                onChange={(e) => setFormEmail(e.target.value)}
+                onChange={(e) => {
+                  setFormEmail(e.target.value);
+                  if (formErrors.email) setFormErrors((prev) => ({ ...prev, email: false }));
+                }}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-xs sm:text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#8ef0d6]"
+                className={`w-full rounded-xl border bg-black/35 px-3 py-2 text-xs sm:text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#8ef0d6] ${
+                  formErrors.email ? 'border-rose-400 ring-1 ring-rose-400' : 'border-white/25'
+                }`}
               />
             </div>
 
@@ -1280,11 +1455,17 @@ export function JobPilotSpatialDeck({
                   name="jobLink"
                   type="url"
                   autoComplete="url"
+                  aria-invalid={formErrors.jobLink || undefined}
                   data-testid="quick-app-job-link"
                   value={formJobLink}
-                  onChange={(e) => setFormJobLink(e.target.value)}
+                  onChange={(e) => {
+                    setFormJobLink(e.target.value);
+                    if (formErrors.jobLink) setFormErrors((prev) => ({ ...prev, jobLink: false }));
+                  }}
                   placeholder="https://careers.company.com/role"
-                  className="w-full rounded-xl border border-white/25 bg-black/35 pl-8 pr-3 py-2 text-xs sm:text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#8ef0d6]"
+                  className={`w-full rounded-xl border bg-black/35 pl-8 pr-3 py-2 text-xs sm:text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#8ef0d6] ${
+                    formErrors.jobLink ? 'border-rose-400 ring-1 ring-rose-400' : 'border-white/25'
+                  }`}
                 />
               </div>
             </div>
@@ -1339,11 +1520,14 @@ export function JobPilotSpatialDeck({
 
           {formStatus.message && (
             <div
+              role={formStatus.type === 'error' ? 'alert' : 'status'}
               data-testid="quick-app-status"
               className={`rounded-2xl border px-3.5 py-2.5 text-xs ${
                 formStatus.type === 'error'
                   ? 'bg-rose-500/15 border-rose-400/35 text-rose-100'
-                  : 'bg-[#8ef0d6]/12 border-[#8ef0d6]/30 text-[#e3fbb0]'
+                  : formStatus.type === 'info'
+                    ? 'bg-sky-500/15 border-sky-400/35 text-sky-100'
+                    : 'bg-[#8ef0d6]/12 border-[#8ef0d6]/30 text-[#e3fbb0]'
               }`}
             >
               {formStatus.message}
@@ -1351,9 +1535,23 @@ export function JobPilotSpatialDeck({
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[11px] text-[#E2E8E5]">
-              Verified profile &amp; encrypted session protection enabled.
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-[11px] text-[#E2E8E5]">
+                Verified profile &amp; encrypted session protection enabled.
+              </span>
+              {isAuthenticated && mode === 'dashboard' && (
+                <label className="inline-flex items-center gap-1.5 text-xs text-white cursor-pointer">
+                  <input
+                    type="checkbox"
+                    data-testid="quick-app-auto-queue"
+                    checked={autoQueueAfterPrep}
+                    onChange={(e) => setAutoQueueAfterPrep(e.target.checked)}
+                    className="accent-[#8ef0d6]"
+                  />
+                  <span>Auto-Queue Agent to Submit</span>
+                </label>
+              )}
+            </div>
             <button
               type="submit"
               disabled={formBusy}

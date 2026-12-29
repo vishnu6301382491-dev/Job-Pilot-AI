@@ -63,12 +63,18 @@ export function LandingPage() {
   const { resolvedTheme, toggleQuick } = useTheme();
   const navigate = useNavigate();
   const [demoLoading, setDemoLoading] = useState(false);
+  const [demoError, setDemoError] = useState('');
 
   const handleTryDemo = async () => {
+    setDemoError('');
     setDemoLoading(true);
     try {
       await demoLogin();
       navigate('/demo');
+    } catch {
+      setDemoError(
+        'Live Demo backend is not connected on this static preview. Run the full stack locally (npm run dev) or configure VITE_API_URL — you can still use the interactive Spatial Job Tracker below.'
+      );
     } finally {
       setDemoLoading(false);
     }
@@ -178,6 +184,15 @@ export function LandingPage() {
                 {demoLoading ? 'Launching Live Demo...' : 'Try Live Demo'}
               </button>
             </div>
+            {demoError && (
+              <div
+                role="alert"
+                data-testid="landing-demo-error"
+                className="mt-5 mx-auto max-w-2xl rounded-2xl border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs sm:text-sm text-amber-100"
+              >
+                {demoError}
+              </div>
+            )}
           </motion.div>
 
           {/* Interactive JobPilot AI Spatial Job Tracker Deck */}
@@ -229,8 +244,8 @@ export function LandingPage() {
               <div>
                 <h4 className="font-semibold text-sm text-white">Authorized Submissions Only</h4>
                 <p className="mt-1 text-xs text-[#E2E8E5]">
-                  Never scrapes LinkedIn, never bypasses CAPTCHAs, and marks unsupported sites as
-                  Needs Manual Submission.
+                  Uses only your opted-in session or authorized APIs, never bypasses CAPTCHAs, and
+                  marks unsupported sites as Needs Manual Submission.
                 </p>
               </div>
             </div>
