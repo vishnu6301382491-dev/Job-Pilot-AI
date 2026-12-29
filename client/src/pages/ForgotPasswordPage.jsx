@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, getApiErrorMessage } from '../services/api.js';
+import { LOCAL_FORGOT_PASSWORD_URL, isStaticPreviewHost } from '../utils/envUtils.js';
 import { Bot } from 'lucide-react';
 
 export function ForgotPasswordPage() {
@@ -13,6 +14,7 @@ export function ForgotPasswordPage() {
   const [message, setMessage] = useState('');
   const [devToken, setDevToken] = useState('');
   const [error, setError] = useState('');
+  const staticPreview = isStaticPreviewHost();
 
   useEffect(() => {
     if (urlToken) {
@@ -24,6 +26,9 @@ export function ForgotPasswordPage() {
   const handleRequest = async (e) => {
     e.preventDefault();
     setError('');
+    if (staticPreview) {
+      return;
+    }
     try {
       const { data } = await api.post('/auth/forgot-password', { email });
       setMessage(data.message);
@@ -40,6 +45,9 @@ export function ForgotPasswordPage() {
   const handleReset = async (e) => {
     e.preventDefault();
     setError('');
+    if (staticPreview) {
+      return;
+    }
     try {
       const { data } = await api.post('/auth/reset-password', { token, newPassword });
       setMessage(data.message);
@@ -63,7 +71,28 @@ export function ForgotPasswordPage() {
         </Link>
         <h1 className="text-2xl font-bold tracking-tight text-white">Reset Password</h1>
 
-        {error && (
+        {staticPreview && (
+          <div
+            role="note"
+            data-testid="forgot-static-notice"
+            className="mt-4 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs sm:text-sm text-amber-100 space-y-2.5"
+          >
+            <p className="font-semibold text-amber-200">Static GitHub Pages Preview</p>
+            <p>
+              No backend server is connected here, so password reset is disabled on this page. Run{' '}
+              <code className="font-mono">npm run dev</code> locally and open:
+            </p>
+            <a
+              href={LOCAL_FORGOT_PASSWORD_URL}
+              className="inline-flex w-full items-center justify-center rounded-full py-2 text-xs sm:text-sm font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
+              style={{ background: 'var(--grad)' }}
+            >
+              Open Local Password Reset
+            </a>
+          </div>
+        )}
+
+        {error && !staticPreview && (
           <div className="mt-4 rounded-xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-sm text-rose-100">
             {error}
           </div>
@@ -77,22 +106,28 @@ export function ForgotPasswordPage() {
         {step === 'request' && (
           <form onSubmit={handleRequest} className="mt-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-1 text-white">Account Email</label>
+              <label htmlFor="forgot-email" className="block text-sm font-medium mb-1 text-white">
+                Account Email
+              </label>
               <input
+                id="forgot-email"
                 type="email"
+                autoComplete="email"
                 required
+                disabled={staticPreview}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1]"
+                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] disabled:opacity-60"
                 placeholder="you@example.com"
               />
             </div>
             <button
               type="submit"
-              className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md"
+              disabled={staticPreview}
+              className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md disabled:opacity-50"
               style={{ background: 'var(--grad)' }}
             >
-              Send Reset Instructions
+              {staticPreview ? 'Reset Available Locally' : 'Send Reset Instructions'}
             </button>
           </form>
         )}
@@ -105,32 +140,43 @@ export function ForgotPasswordPage() {
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium mb-1 text-white">Reset Token</label>
+              <label htmlFor="reset-token" className="block text-sm font-medium mb-1 text-white">
+                Reset Token
+              </label>
               <input
+                id="reset-token"
                 type="text"
+                autoComplete="one-time-code"
                 required
+                disabled={staticPreview}
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1]"
+                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] disabled:opacity-60"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1 text-white">New Password</label>
+              <label htmlFor="reset-new-password" className="block text-sm font-medium mb-1 text-white">
+                New Password
+              </label>
               <input
+                id="reset-new-password"
                 type="password"
+                autoComplete="new-password"
                 required
+                disabled={staticPreview}
                 minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1]"
+                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] disabled:opacity-60"
               />
             </div>
             <button
               type="submit"
-              className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md"
+              disabled={staticPreview}
+              className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md disabled:opacity-50"
               style={{ background: 'var(--grad)' }}
             >
-              Reset Password
+              {staticPreview ? 'Reset Available Locally' : 'Reset Password'}
             </button>
           </form>
         )}

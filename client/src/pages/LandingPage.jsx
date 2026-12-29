@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { HavenSpatialDeck } from '../components/HavenSpatialDeck.jsx';
+import { LOCAL_LOGIN_URL, isStaticPreviewHost } from '../utils/envUtils.js';
 
 const WORKFLOW_STEPS = [
   {
@@ -64,9 +65,16 @@ export function LandingPage() {
   const navigate = useNavigate();
   const [demoLoading, setDemoLoading] = useState(false);
   const [demoError, setDemoError] = useState('');
+  const staticPreview = isStaticPreviewHost();
 
   const handleTryDemo = async () => {
     setDemoError('');
+    if (staticPreview) {
+      setDemoError(
+        `Live Demo backend is not connected on this static preview. Start locally (npm run dev) and sign in at ${LOCAL_LOGIN_URL} — or use the interactive Spatial Job Tracker below.`
+      );
+      return;
+    }
     setDemoLoading(true);
     try {
       await demoLogin();
@@ -188,9 +196,17 @@ export function LandingPage() {
               <div
                 role="alert"
                 data-testid="landing-demo-error"
-                className="mt-5 mx-auto max-w-2xl rounded-2xl border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs sm:text-sm text-amber-100"
+                className="mt-5 mx-auto max-w-2xl rounded-2xl border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs sm:text-sm text-amber-100 space-y-2"
               >
-                {demoError}
+                <p>{demoError}</p>
+                {staticPreview && (
+                  <a
+                    href={LOCAL_LOGIN_URL}
+                    className="inline-flex items-center font-semibold underline text-[#e3fbb0] hover:text-white"
+                  >
+                    Open Local Login ({LOCAL_LOGIN_URL})
+                  </a>
+                )}
               </div>
             )}
           </motion.div>

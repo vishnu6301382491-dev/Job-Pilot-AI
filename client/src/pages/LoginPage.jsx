@@ -21,6 +21,9 @@ export function LoginPage() {
 
   const onSubmit = async (values) => {
     setError('');
+    if (staticPreview) {
+      return;
+    }
     try {
       const user = await login(values.email, values.password);
       navigate(user.onboardingCompleted ? '/dashboard' : '/onboarding');
@@ -31,6 +34,9 @@ export function LoginPage() {
 
   const handleDemoLogin = async () => {
     setError('');
+    if (staticPreview) {
+      return;
+    }
     setDemoLoading(true);
     try {
       await demoLogin();
@@ -63,25 +69,26 @@ export function LoginPage() {
           <div
             role="note"
             data-testid="login-static-notice"
-            className="mt-4 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs sm:text-sm text-amber-100 space-y-1.5"
+            className="mt-4 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs sm:text-sm text-amber-100 space-y-2.5"
           >
             <p className="font-semibold text-amber-200">Static GitHub Pages Preview</p>
             <p>
-              No backend server is connected here. To log in with your real account and run
-              auto-apply, start the app locally (<code className="font-mono">npm run dev</code>) and
-              open{' '}
-              <a
-                href={LOCAL_LOGIN_URL}
-                className="font-semibold underline text-[#e3fbb0] hover:text-white"
-              >
-                {LOCAL_LOGIN_URL}
-              </a>
-              .
+              No backend server is connected here, so sign-in is disabled on this page (preventing
+              405 errors). Start the app locally (<code className="font-mono">npm run dev</code>) and
+              sign in below:
             </p>
+            <a
+              href={LOCAL_LOGIN_URL}
+              data-testid="login-open-local-cta"
+              className="inline-flex w-full items-center justify-center rounded-full py-2 text-xs sm:text-sm font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
+              style={{ background: 'var(--grad)' }}
+            >
+              Open Local Login ({LOCAL_LOGIN_URL})
+            </a>
           </div>
         )}
 
-        {error && (
+        {error && !staticPreview && (
           <div className="mt-4 rounded-xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-sm text-rose-100">
             {error}
           </div>
@@ -89,18 +96,25 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1 text-white">Email</label>
+            <label htmlFor="login-email" className="block text-sm font-medium mb-1 text-white">
+              Email
+            </label>
             <input
+              id="login-email"
               type="email"
+              autoComplete="email"
               required
+              disabled={staticPreview}
               {...register('email', { required: true })}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0]"
+              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
             />
           </div>
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-sm font-medium text-white">Password</label>
+              <label htmlFor="login-password" className="block text-sm font-medium text-white">
+                Password
+              </label>
               <Link
                 to="/forgot-password"
                 className="text-xs font-medium text-[#8ef0d6] hover:underline"
@@ -109,20 +123,23 @@ export function LoginPage() {
               </Link>
             </div>
             <input
+              id="login-password"
               type="password"
+              autoComplete="current-password"
               required
+              disabled={staticPreview}
               {...register('password', { required: true })}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0]"
+              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
             />
           </div>
           <button
             type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md transition disabled:opacity-60 hover:scale-[1.01]"
+            disabled={isSubmitting || staticPreview}
+            className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md transition disabled:opacity-50 hover:scale-[1.01]"
             style={{ background: 'var(--grad)' }}
           >
-            {isSubmitting ? 'Signing In...' : 'Sign In'}
+            {staticPreview ? 'Sign In Available Locally' : isSubmitting ? 'Signing In...' : 'Sign In'}
           </button>
         </form>
 
@@ -135,12 +152,16 @@ export function LoginPage() {
         <button
           type="button"
           onClick={handleDemoLogin}
-          disabled={demoLoading}
+          disabled={demoLoading || staticPreview}
           data-testid="guest-demo-login-btn"
-          className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#8ef0d6]/35 bg-[#8ef0d6]/12 hover:bg-[#8ef0d6]/20 py-2.5 text-sm font-semibold text-[#e3fbb0] transition"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#8ef0d6]/35 bg-[#8ef0d6]/12 hover:bg-[#8ef0d6]/20 py-2.5 text-sm font-semibold text-[#e3fbb0] transition disabled:opacity-50"
         >
           <PlayCircle className="h-4 w-4" />
-          {demoLoading ? 'Starting Demo Session...' : 'Guest Demo Login (No API Key Needed)'}
+          {staticPreview
+            ? 'Guest Demo Login Available Locally'
+            : demoLoading
+              ? 'Starting Demo Session...'
+              : 'Guest Demo Login (No API Key Needed)'}
         </button>
 
         <p className="mt-6 text-center text-sm text-[#E2E8E5]">

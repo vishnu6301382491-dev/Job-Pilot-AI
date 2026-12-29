@@ -40,6 +40,9 @@ jobs:
         run: |
           cp client/dist/index.html client/dist/404.html
           touch client/dist/.nojekyll
+          for route in login register forgot-password reset-password onboarding dashboard profile resumes jobs agent applications notifications job-sources integrations settings activity-logs demo test-results help; do
+            cp client/dist/index.html "client/dist/${route}.html"
+          done
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

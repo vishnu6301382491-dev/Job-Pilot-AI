@@ -19,6 +19,10 @@ test.describe('JobPilot AI End-to-End Browser Verification', () => {
     await expect(
       page.getByRole('heading', { name: 'Create Candidate Account' })
     ).toBeVisible();
+    await expect(page.locator('#register-name')).toHaveAttribute('autocomplete', 'name');
+    await expect(page.locator('#register-email')).toHaveAttribute('autocomplete', 'email');
+    await expect(page.locator('#register-password')).toHaveAttribute('autocomplete', 'new-password');
+    await expect(page.locator('label[for="register-email"]')).toBeVisible();
     await page.getByPlaceholder('Aarav Sharma').fill('E2E Candidate');
     await page.getByPlaceholder('you@example.com').fill(uniqueEmail);
     await page.getByPlaceholder('At least 6 characters').fill('InitialPass123!');
@@ -43,10 +47,16 @@ test.describe('JobPilot AI End-to-End Browser Verification', () => {
     await page.getByRole('button', { name: 'Sign Out' }).click();
     await page.waitForURL('**/login');
     await expect(page.getByRole('heading', { name: 'Welcome Back' })).toBeVisible();
+    await expect(page.locator('#login-email')).toHaveAttribute('autocomplete', 'email');
+    await expect(page.locator('#login-password')).toHaveAttribute('autocomplete', 'current-password');
+    await expect(page.locator('label[for="login-email"]')).toBeVisible();
+    await expect(page.locator('label[for="login-password"]')).toBeVisible();
 
     await page.getByRole('link', { name: 'Forgot Password?' }).click();
     await page.waitForURL('**/forgot-password');
     await expect(page.getByRole('heading', { name: 'Reset Password' })).toBeVisible();
+    await expect(page.locator('#forgot-email')).toHaveAttribute('autocomplete', 'email');
+    await expect(page.locator('label[for="forgot-email"]')).toBeVisible();
 
     await page.getByPlaceholder('you@example.com').fill(uniqueEmail);
     await page.getByRole('button', { name: 'Send Reset Instructions' }).click();

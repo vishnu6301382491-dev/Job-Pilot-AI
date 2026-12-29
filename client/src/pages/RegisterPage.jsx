@@ -4,11 +4,13 @@ import { useForm } from 'react-hook-form';
 import { Bot } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getApiErrorMessage } from '../services/api.js';
+import { LOCAL_REGISTER_URL, isStaticPreviewHost } from '../utils/envUtils.js';
 
 export function RegisterPage() {
   const { register: registerUser } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState('');
+  const staticPreview = isStaticPreviewHost();
   const {
     register,
     handleSubmit,
@@ -17,6 +19,9 @@ export function RegisterPage() {
 
   const onSubmit = async (values) => {
     setError('');
+    if (staticPreview) {
+      return;
+    }
     try {
       await registerUser(values.name, values.email, values.password);
       navigate('/onboarding');
@@ -42,7 +47,28 @@ export function RegisterPage() {
           Configure your profile once and let your autonomous agent work for you.
         </p>
 
-        {error && (
+        {staticPreview && (
+          <div
+            role="note"
+            data-testid="register-static-notice"
+            className="mt-4 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs sm:text-sm text-amber-100 space-y-2.5"
+          >
+            <p className="font-semibold text-amber-200">Static GitHub Pages Preview</p>
+            <p>
+              No backend server is connected here, so account creation is disabled on this page. Run{' '}
+              <code className="font-mono">npm run dev</code> locally and open:
+            </p>
+            <a
+              href={LOCAL_REGISTER_URL}
+              className="inline-flex w-full items-center justify-center rounded-full py-2 text-xs sm:text-sm font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
+              style={{ background: 'var(--grad)' }}
+            >
+              Open Local Registration ({LOCAL_REGISTER_URL})
+            </a>
+          </div>
+        )}
+
+        {error && !staticPreview && (
           <div className="mt-4 rounded-xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-sm text-rose-100">
             {error}
           </div>
@@ -50,43 +76,62 @@ export function RegisterPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1 text-white">Full Name</label>
+            <label htmlFor="register-name" className="block text-sm font-medium mb-1 text-white">
+              Full Name
+            </label>
             <input
+              id="register-name"
               type="text"
+              autoComplete="name"
               required
+              disabled={staticPreview}
               {...register('name', { required: true, minLength: 2 })}
               placeholder="Aarav Sharma"
-              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0]"
+              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-white">Email</label>
+            <label htmlFor="register-email" className="block text-sm font-medium mb-1 text-white">
+              Email
+            </label>
             <input
+              id="register-email"
               type="email"
+              autoComplete="email"
               required
+              disabled={staticPreview}
               {...register('email', { required: true })}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0]"
+              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-white">Password</label>
+            <label htmlFor="register-password" className="block text-sm font-medium mb-1 text-white">
+              Password
+            </label>
             <input
+              id="register-password"
               type="password"
+              autoComplete="new-password"
               required
+              disabled={staticPreview}
               minLength={6}
               {...register('password', { required: true, minLength: 6 })}
               placeholder="At least 6 characters"
-              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0]"
+              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
             />
           </div>
           <button
             type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md transition disabled:opacity-60 hover:scale-[1.01]"
+            disabled={isSubmitting || staticPreview}
+            className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md transition disabled:opacity-50 hover:scale-[1.01]"
             style={{ background: 'var(--grad)' }}
           >
-            {isSubmitting ? 'Creating Account...' : 'Create Account'}
+            {staticPreview
+              ? 'Registration Available Locally'
+              : isSubmitting
+                ? 'Creating Account...'
+                : 'Create Account'}
           </button>
         </form>
 
