@@ -60,10 +60,10 @@ export function RegisterPage() {
             </p>
             <a
               href={LOCAL_REGISTER_URL}
-              className="inline-flex w-full items-center justify-center rounded-full py-2 text-xs sm:text-sm font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
+              className="inline-flex w-full items-center justify-center rounded-full px-4 py-2 text-center text-xs sm:text-sm font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
               style={{ background: 'var(--grad)' }}
             >
-              Open Local Registration ({LOCAL_REGISTER_URL})
+              Open Local Registration (localhost:5173)
             </a>
           </div>
         )}

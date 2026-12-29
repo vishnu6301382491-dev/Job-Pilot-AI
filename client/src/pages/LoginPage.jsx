@@ -80,10 +80,10 @@ export function LoginPage() {
             <a
               href={LOCAL_LOGIN_URL}
               data-testid="login-open-local-cta"
-              className="inline-flex w-full items-center justify-center rounded-full py-2 text-xs sm:text-sm font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
+              className="inline-flex w-full items-center justify-center rounded-full px-4 py-2 text-center text-xs sm:text-sm font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
               style={{ background: 'var(--grad)' }}
             >
-              Open Local Login ({LOCAL_LOGIN_URL})
+              Open Local Login (localhost:5173)
             </a>
           </div>
         )}
