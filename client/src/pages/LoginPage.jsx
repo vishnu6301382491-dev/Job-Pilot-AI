@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Bot, PlayCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getApiErrorMessage } from '../services/api.js';
+import { LOCAL_LOGIN_URL, isStaticPreviewHost } from '../utils/envUtils.js';
 
 export function LoginPage() {
   const { login, demoLogin } = useAuth();
@@ -15,6 +16,8 @@ export function LoginPage() {
     handleSubmit,
     formState: { isSubmitting },
   } = useForm();
+
+  const staticPreview = isStaticPreviewHost();
 
   const onSubmit = async (values) => {
     setError('');
@@ -55,6 +58,28 @@ export function LoginPage() {
         <p className="mt-1 text-sm text-[#E2E8E5]">
           Sign in to monitor your autonomous AI job agent.
         </p>
+
+        {staticPreview && (
+          <div
+            role="note"
+            data-testid="login-static-notice"
+            className="mt-4 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs sm:text-sm text-amber-100 space-y-1.5"
+          >
+            <p className="font-semibold text-amber-200">Static GitHub Pages Preview</p>
+            <p>
+              No backend server is connected here. To log in with your real account and run
+              auto-apply, start the app locally (<code className="font-mono">npm run dev</code>) and
+              open{' '}
+              <a
+                href={LOCAL_LOGIN_URL}
+                className="font-semibold underline text-[#e3fbb0] hover:text-white"
+              >
+                {LOCAL_LOGIN_URL}
+              </a>
+              .
+            </p>
+          </div>
+        )}
 
         {error && (
           <div className="mt-4 rounded-xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-sm text-rose-100">

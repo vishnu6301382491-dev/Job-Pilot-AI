@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { LOCAL_LOGIN_URL, isStaticPreviewHost } from '../utils/envUtils.js';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -34,6 +35,9 @@ export function getApiErrorMessage(err, fallback = 'Request failed') {
   const status = err?.response?.status;
   const data = err?.response?.data;
   if (!data || typeof data === 'string') {
+    if (isStaticPreviewHost() && (status === 404 || status === 405)) {
+      return `No backend server is connected on this GitHub Pages preview. Open ${LOCAL_LOGIN_URL} locally (with npm run dev running) or configure VITE_API_URL.`;
+    }
     if (status >= 500) {
       return 'Backend API server is temporarily unavailable or restarting (port 5001). Please retry in a moment.';
     }

@@ -647,6 +647,12 @@ test.describe('JobPilot AI End-to-End Browser Verification', () => {
     await page.getByTestId('quick-app-cover-letter').fill('Excited to contribute to LinearFlow AI.');
     await page.getByTestId('quick-app-submit').click();
     await expect(page.getByTestId('quick-app-status')).toContainText('Preview packet prepared');
+    await expect(page.getByTestId('quick-app-login-link')).toHaveAttribute('href', '/login');
+    await expect(page.getByTestId('haven-toast')).toBeVisible();
+    const landingToastBox = await page.getByTestId('haven-toast').boundingBox();
+    const submitBtnBox = await page.getByTestId('quick-app-submit').boundingBox();
+    expect(landingToastBox && submitBtnBox).toBeTruthy();
+    expect(landingToastBox.y + landingToastBox.height).toBeLessThanOrEqual(submitBtnBox.y);
 
     // 2. Enter Demo -> Dashboard and verify spatial deck + JobPilot KPIs + zero smart-home strings
     await page.getByRole('button', { name: /Try Live Demo/i }).click();

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Award,
   Bookmark,
@@ -37,6 +37,7 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 import { api, getApiErrorMessage } from '../services/api.js';
 import { deriveJobFromUrl, safeExternalHref } from '../utils/urlUtils.js';
+import { LOCAL_LOGIN_URL, isStaticPreviewHost } from '../utils/envUtils.js';
 
 function buildRoleCoverLetter(job, candidateName = '') {
   const nameLine = candidateName.trim() || 'Candidate';
@@ -72,6 +73,7 @@ export function JobPilotSpatialDeck({
 }) {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
+  const staticPreview = isStaticPreviewHost();
   const {
     activeTab,
     wiping,
@@ -1549,6 +1551,43 @@ export function JobPilotSpatialDeck({
               }`}
             >
               {formStatus.message}
+              {!isAuthenticated && formStatus.type === 'success' && (
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  {staticPreview ? (
+                    <>
+                      <a
+                        href={LOCAL_LOGIN_URL}
+                        data-testid="quick-app-status-login-link"
+                        className="font-semibold underline text-white hover:text-[#8ef0d6]"
+                      >
+                        Open Local Login ({LOCAL_LOGIN_URL})
+                      </a>
+                      <Link
+                        to="/login"
+                        className="font-semibold underline text-[#8ef0d6] hover:text-white"
+                      >
+                        View Login Page
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        to="/login"
+                        data-testid="quick-app-status-login-link"
+                        className="font-semibold underline text-white hover:text-[#8ef0d6]"
+                      >
+                        Sign In to Auto-Apply
+                      </Link>
+                      <Link
+                        to="/register"
+                        className="font-semibold underline text-[#8ef0d6] hover:text-white"
+                      >
+                        Create Account
+                      </Link>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -1559,6 +1598,43 @@ export function JobPilotSpatialDeck({
                   ? 'Verified profile & encrypted session protection enabled.'
                   : 'Static preview mode — run locally & sign in for encrypted auto-apply.'}
               </span>
+              {!isAuthenticated && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {staticPreview ? (
+                    <>
+                      <a
+                        href={LOCAL_LOGIN_URL}
+                        data-testid="quick-app-login-link"
+                        className="inline-flex items-center rounded-full border border-[#8ef0d6]/40 bg-[#8ef0d6]/12 hover:bg-[#8ef0d6]/20 px-3 py-1 text-[11px] font-semibold text-[#e3fbb0] transition"
+                      >
+                        Open Local Login (localhost:5173)
+                      </a>
+                      <Link
+                        to="/login"
+                        className="text-[11px] font-semibold text-[#8ef0d6] hover:underline"
+                      >
+                        Preview Login Page
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        to="/login"
+                        data-testid="quick-app-login-link"
+                        className="inline-flex items-center rounded-full border border-[#8ef0d6]/40 bg-[#8ef0d6]/12 hover:bg-[#8ef0d6]/20 px-3 py-1 text-[11px] font-semibold text-[#e3fbb0] transition"
+                      >
+                        Sign In to Auto-Apply
+                      </Link>
+                      <Link
+                        to="/register"
+                        className="text-[11px] font-semibold text-[#8ef0d6] hover:underline"
+                      >
+                        Create Account
+                      </Link>
+                    </>
+                  )}
+                </div>
+              )}
               {isAuthenticated && mode === 'dashboard' && (
                 <label className="inline-flex items-center gap-1.5 text-xs text-white cursor-pointer">
                   <input
