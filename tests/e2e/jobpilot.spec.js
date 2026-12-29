@@ -583,7 +583,20 @@ test.describe('JobPilot AI End-to-End Browser Verification', () => {
     await page.getByRole('button', { name: /^Favorite / }).first().click();
     await page.getByTestId('haven-tab-favorites').click();
 
-    // Cover letter Edit & Copy
+    // Agent Fill Apply Link button populates & cycles jobs, focuses Name when empty, and syncs cover letter signature
+    await page.getByTestId('agent-fill-link-btn').click();
+    const firstAgentLink = await page.getByTestId('quick-app-job-link').inputValue();
+    expect(firstAgentLink).toMatch(/^https?:\/\//);
+    await expect(page.getByTestId('quick-app-name')).toBeFocused();
+    await page.getByTestId('agent-fill-link-btn').click();
+    const secondAgentLink = await page.getByTestId('quick-app-job-link').inputValue();
+    expect(secondAgentLink).toMatch(/^https?:\/\//);
+    expect(secondAgentLink).not.toBe(firstAgentLink);
+    await page.getByTestId('quick-app-name').fill('Aarav Sharma');
+    await expect(page.getByTestId('quick-app-cover-letter')).toHaveValue(/Best regards,\nAarav Sharma/);
+    await page.getByTestId('quick-app-name').fill('');
+
+    // Cover letter Edit & Copy (customized cover letter should not be overwritten by later Name changes)
     await page.getByTestId('cover-letter-edit-btn').click();
     await page.getByTestId('cover-letter-editor').fill('Custom tailored cover letter for JobPilot AI.');
     await page.getByTestId('cover-letter-save-btn').click();
@@ -604,16 +617,6 @@ test.describe('JobPilot AI End-to-End Browser Verification', () => {
     await page.getByTestId('prep-play-btn').click();
     await expect(page.getByTestId('prep-play-btn')).toContainText('Play');
 
-    // Agent Fill Apply Link button populates & cycles jobs, focuses Name when empty, and refreshes cover letter
-    await page.getByTestId('agent-fill-link-btn').click();
-    const firstAgentLink = await page.getByTestId('quick-app-job-link').inputValue();
-    expect(firstAgentLink).toMatch(/^https?:\/\//);
-    await expect(page.getByTestId('quick-app-name')).toBeFocused();
-    await page.getByTestId('agent-fill-link-btn').click();
-    const secondAgentLink = await page.getByTestId('quick-app-job-link').inputValue();
-    expect(secondAgentLink).toMatch(/^https?:\/\//);
-    expect(secondAgentLink).not.toBe(firstAgentLink);
-
     // Quick Application Form validation & submission on Landing (name, email, resume upload, job link, cover letter)
     await page.getByTestId('quick-app-job-link').fill('');
     await page.getByTestId('quick-app-submit').click();
@@ -625,6 +628,9 @@ test.describe('JobPilot AI End-to-End Browser Verification', () => {
     await expect(page.getByTestId('quick-app-job-link')).toHaveAttribute('aria-invalid', 'true');
 
     await page.getByTestId('quick-app-name').fill('Aarav Sharma');
+    await expect(page.getByTestId('quick-app-cover-letter')).toHaveValue(
+      'Custom tailored cover letter for JobPilot AI.'
+    );
     await page.getByTestId('quick-app-email').fill('aarav@example.com');
     await page.getByTestId('quick-app-job-link').fill('not-a-valid-url');
     await page.getByTestId('quick-app-submit').click();

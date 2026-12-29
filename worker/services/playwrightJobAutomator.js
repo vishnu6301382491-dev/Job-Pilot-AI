@@ -659,12 +659,12 @@ async function persistMissingQuestionsAndNotify({
     const questionText = String(mq.question || key).trim();
     const matchIdx = existingAnswers.findIndex(
       (a) =>
-        a.fieldKey === key ||
+        (key && !/^r_[a-z0-9]+$/i.test(key) && a.fieldKey === key) ||
         String(a.question || '').toLowerCase().trim() === questionText.toLowerCase()
     );
     if (matchIdx >= 0) {
+      existingAnswers[matchIdx].requiresUserInput = true;
       if (!String(existingAnswers[matchIdx].answer || '').trim()) {
-        existingAnswers[matchIdx].requiresUserInput = true;
         existingAnswers[matchIdx].verifiedFromProfile = false;
       }
     } else {
@@ -680,9 +680,13 @@ async function persistMissingQuestionsAndNotify({
 
   const prevStatus = application.status;
   application.preparedAnswers = existingAnswers;
-  application.missingRequiredFields = existingAnswers
+  const derivedMissing = existingAnswers
     .filter((a) => a.requiresUserInput || !String(a.answer || '').trim())
     .map((a) => a.question);
+  application.missingRequiredFields =
+    derivedMissing.length > 0
+      ? derivedMissing
+      : missingQuestions.map((mq) => String(mq.question || mq.fieldKey || 'Screening question').trim());
   application.status = 'Preparing';
   application.awaitingReview = true;
   application.failureReason =
@@ -1230,14 +1234,14 @@ async function fillAndSubmitBrowserForm({
     }
 
     await Promise.race([
-      page.locator(confirmSel).first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {}),
+      page.locator(confirmSel).first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => {}),
       page
         .waitForFunction(
           () =>
             /(application sent|your application was sent|application submitted|applied successfully|successfully applied|thank you for applying)/i.test(
               document.body?.innerText || ''
             ),
-          { timeout: 5000 }
+          { timeout: 8000 }
         )
         .catch(() => {}),
     ]);
@@ -1257,6 +1261,7 @@ async function fillAndSubmitBrowserForm({
           confirmed: true,
           confirmationId: confEl.getAttribute('data-confirmation-id') || '',
           text: (confEl.textContent || '').trim(),
+          validationError: '',
         };
       }
       const bodyText = document.body?.innerText || '';
@@ -1264,15 +1269,46 @@ async function fillAndSubmitBrowserForm({
         /(application sent|your application was sent|application submitted|applied successfully|successfully applied|thank you for applying)/i
       );
       if (match) {
-        return { confirmed: true, confirmationId: '', text: match[0] };
+        return { confirmed: true, confirmationId: '', text: match[0], validationError: '' };
       }
-      return { confirmed: false, confirmationId: '', text: '' };
+      const openDialog = document.querySelector(
+        'dialog[open], .jobs-easy-apply-modal, [role="dialog"]'
+      );
+      if (openDialog) {
+        const errEl = openDialog.querySelector(
+          '.artdeco-inline-feedback--error, [role="alert"], .fb-dash-form-element__error-field'
+        );
+        const errText = (errEl?.textContent || '').replace(/\s+/g, ' ').trim();
+        if (errText) {
+          return {
+            confirmed: false,
+            confirmationId: '',
+            text: '',
+            validationError: errText.slice(0, 240),
+          };
+        }
+      } else {
+        const appliedControl = Array.from(document.querySelectorAll('button, a, span')).find((el) =>
+          /^(applied|view application)$/i.test((el.textContent || '').replace(/\s+/g, ' ').trim())
+        );
+        if (appliedControl) {
+          return {
+            confirmed: true,
+            confirmationId: '',
+            text: (appliedControl.textContent || '').trim(),
+            validationError: '',
+          };
+        }
+      }
+      return { confirmed: false, confirmationId: '', text: '', validationError: '' };
     });
 
     if (!confirmation.confirmed) {
       return {
         submitted: false,
-        error: 'Submit clicked, but application confirmation was not detected on page.',
+        error: confirmation.validationError
+          ? `Form validation error after clicking Submit: ${confirmation.validationError}`
+          : 'Submit clicked, but application confirmation was not detected on page.',
       };
     }
 
@@ -1822,6 +1858,7 @@ export async function runPlatformSearchAndApply({
         application.awaitingReview = false;
         application.appliedAt = now;
         application.failureReason = '';
+        application.skipReason = '';
         application.submissionConfirmation = {
           confirmationId: submitRes.confirmationId,
           statusCode: 200,
@@ -2005,6 +2042,7 @@ export async function runPlatformSearchAndApply({
           { $inc: { dailyApplicationsCount: -1 } }
         );
         application.status = 'Failed';
+        application.skipReason = '';
         application.failureReason = submitRes.error || 'Browser submission failed';
         await application.save();
 
@@ -2132,6 +2170,16 @@ export async function submitBrowserApplicationTask({
     settings || (await AgentSettings.create({ userId, isDemo: Boolean(user.isDemo) }));
   const limitCheck = await checkRateLimits(userId, activeSettings);
   if (!limitCheck.allowed) {
+    await logAgentActivity({
+      userId,
+      jobId: job._id,
+      applicationId: application._id,
+      taskId,
+      stage: 'Browser Automation',
+      level: 'warning',
+      message: `${limitCheck.reason} Deferred ${job.title} at ${job.company}.`,
+      isDemo: Boolean(user.isDemo),
+    });
     return { outcome: limitCheck.outcome, reason: limitCheck.reason, application };
   }
 
@@ -2417,6 +2465,7 @@ export async function submitBrowserApplicationTask({
       application.awaitingReview = false;
       application.appliedAt = now;
       application.failureReason = '';
+      application.skipReason = '';
       application.submissionConfirmation = {
         confirmationId: submitRes.confirmationId,
         statusCode: 200,
@@ -2478,6 +2527,7 @@ export async function submitBrowserApplicationTask({
 
     await releaseDailySlot();
     application.status = 'Failed';
+    application.skipReason = '';
     application.failureReason = submitRes.error || 'Approved browser submission failed';
     await application.save();
     await updateAgentStatus(userId, activeSettings.autonomousModeEnabled ? 'Monitoring Jobs' : 'Idle');

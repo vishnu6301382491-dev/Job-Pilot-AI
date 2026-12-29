@@ -1,3 +1,4 @@
+import { env } from '../../config/env.js';
 import { AgentSettings } from '../../models/AgentSettings.js';
 import { AgentActivity } from '../../models/AgentActivity.js';
 import { AgentTask } from '../../models/AgentTask.js';
@@ -545,6 +546,34 @@ export async function processJobThroughAgentWorkflow({ userId, jobId, taskId = n
     }
 
     if (canDispatchBrowser) {
+      const maxPerHour = Math.min(
+        Number(activeSettings.maxApplicationsPerHour || 10),
+        Number(env.AUTOMATION_MAX_PER_HOUR || 10)
+      );
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      const lastHourCount = await Application.countDocuments({
+        userId,
+        appliedAt: { $gte: oneHourAgo },
+        status: { $in: ['Submitted', 'Interview', 'Rejected', 'Offer Received'] },
+      });
+      if (lastHourCount >= maxPerHour) {
+        await logAgentActivity({
+          userId,
+          jobId: job._id,
+          applicationId: application._id,
+          taskId,
+          stage: 'Browser Automation',
+          level: 'warning',
+          message: `Hourly rate limit (${maxPerHour}/hour) reached — deferred ${job.title} at ${job.company} until the rolling 1-hour window clears.`,
+          isDemo: Boolean(job.isDemo),
+        });
+        return {
+          outcome: 'HOURLY_LIMIT_REACHED',
+          match,
+          application,
+        };
+      }
+
       const activeBrowserTask = await AgentTask.findOne({
         userId,
         type: 'SUBMIT_BROWSER_APPLICATION',

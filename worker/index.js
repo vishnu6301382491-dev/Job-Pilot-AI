@@ -6,6 +6,7 @@ import { logger } from '../server/utils/logger.js';
 import {
   claimNextTask,
   completeTask,
+  extendTaskLock,
   failOrRetryTask,
 } from '../server/services/agent/taskQueue.js';
 import { processQueuedTask } from './processors/taskProcessor.js';
@@ -14,13 +15,21 @@ import { scheduleDueSourceSyncs } from './schedulers/sourceScheduler.js';
 const workerId = `${os.hostname()}-${process.pid}`;
 let isShuttingDown = false;
 let activeCount = 0;
+const activeUserIds = new Set();
 
-export async function runWorkerTick() {
-  if (isShuttingDown) return null;
-  const task = await claimNextTask(workerId);
-  if (!task) return null;
-
+async function executeClaimedTask(task) {
+  const userKey = String(task.userId);
   activeCount++;
+  activeUserIds.add(userKey);
+  const heartbeat = setInterval(() => {
+    extendTaskLock(task._id, workerId, 180000).catch((err) => {
+      logger.warn('Failed to extend task lock', {
+        taskId: String(task._id),
+        error: err.message,
+      });
+    });
+  }, 30000);
+  heartbeat.unref?.();
   try {
     const result = await processQueuedTask(task);
     await completeTask(task._id, result);
@@ -39,8 +48,19 @@ export async function runWorkerTick() {
     await failOrRetryTask(task, err.message, { nonRetryable });
     return { taskId: task._id, status: nonRetryable ? 'Failed' : 'RetryOrFailed', error: err.message };
   } finally {
+    clearInterval(heartbeat);
+    activeUserIds.delete(userKey);
     activeCount--;
   }
+}
+
+export async function runWorkerTick() {
+  if (isShuttingDown) return null;
+  const task = await claimNextTask(workerId, 180000, {
+    excludeUserIds: Array.from(activeUserIds),
+  });
+  if (!task) return null;
+  return executeClaimedTask(task);
 }
 
 async function startWorker() {
@@ -63,8 +83,19 @@ async function startWorker() {
           lastScheduleCheck = Date.now();
         }
         if (activeCount < env.WORKER_MAX_CONCURRENCY) {
-          const processed = await runWorkerTick();
-          if (processed) continue; // immediately check for next queued task
+          const task = await claimNextTask(workerId, 180000, {
+            excludeUserIds: Array.from(activeUserIds),
+          });
+          if (task) {
+            const p = executeClaimedTask(task).catch((err) => {
+              logger.error('Worker background task crashed', {
+                taskId: String(task._id),
+                error: err.message,
+              });
+            });
+            void p;
+            continue; // fill remaining concurrency slots immediately for other users
+          }
         }
       } catch (err) {
         logger.error('Worker loop error', { error: err.message });

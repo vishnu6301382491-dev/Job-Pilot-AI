@@ -240,8 +240,8 @@ export function SettingsPage() {
         '/auth/account',
         token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
       );
-      navigate('/', { replace: true });
       await logout({ skipApi: true });
+      navigate('/', { replace: true });
     } catch (err) {
       if (token) localStorage.setItem('jobpilot_token', token);
       setError(getApiErrorMessage(err));

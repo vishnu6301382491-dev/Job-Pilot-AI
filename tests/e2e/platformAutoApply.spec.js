@@ -295,6 +295,7 @@ test.describe('LinkedIn & Naukri Browser Auto-Apply E2E (Dummy Profile)', () => 
       expect(pageErrors).toEqual([]);
       expect(consoleErrors).toEqual([]);
     } finally {
+      mockLinkedInServer.closeAllConnections?.();
       await new Promise((resolve) => mockLinkedInServer.close(resolve));
     }
   });

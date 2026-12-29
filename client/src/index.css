@@ -381,6 +381,20 @@ body {
   opacity: 1;
 }
 
+/* Keep browser autofill dark & legible inside frosted glass inputs */
+.haven-shell :is(input, textarea, select):-webkit-autofill,
+.haven-shell :is(input, textarea, select):-webkit-autofill:hover,
+.haven-shell :is(input, textarea, select):-webkit-autofill:focus,
+dialog:modal :is(input, textarea, select):-webkit-autofill,
+dialog:modal :is(input, textarea, select):-webkit-autofill:hover,
+dialog:modal :is(input, textarea, select):-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px rgba(15, 25, 22, 0.94) inset;
+  box-shadow: 0 0 0 1000px rgba(15, 25, 22, 0.94) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
 .haven-shell :is(.text-\[10px\], .text-\[11px\], .text-xs, label, small),
 dialog:modal :is(.text-\[10px\], .text-\[11px\], .text-xs, label, small) {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);

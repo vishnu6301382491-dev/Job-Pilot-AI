@@ -321,6 +321,10 @@ export async function prepareApplicationForJob({
     existing.preparedAnswers = preparedAnswers;
     existing.missingRequiredFields = missingRequiredFields;
     existing.status = nextStatus;
+    if (nextStatus === 'Ready for Submission') {
+      existing.failureReason = '';
+      existing.skipReason = '';
+    }
     await existing.save();
   } else {
     existing = await Application.create({

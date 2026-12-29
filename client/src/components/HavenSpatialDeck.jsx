@@ -382,6 +382,7 @@ export function JobPilotSpatialDeck({
   const jobLinkInputRef = useRef(null);
   const resumeInputRef = useRef(null);
   const agentPickIdxRef = useRef(0);
+  const selectedAgentJobRef = useRef(null);
   const [formName, setFormName] = useState(user?.name || '');
   const [formEmail, setFormEmail] = useState(user?.email || '');
   const [formJobLink, setFormJobLink] = useState('');
@@ -404,6 +405,13 @@ export function JobPilotSpatialDeck({
     if (user?.email && !formEmail) setFormEmail(user.email);
   }, [user?.email, user?.name, formEmail, formName]);
 
+  // Keep auto-generated role cover letter signature synced when user types/autofills Full Name
+  useEffect(() => {
+    if (coverLetterCustomized || !selectedAgentJobRef.current) return;
+    const expected = buildRoleCoverLetter(selectedAgentJobRef.current, formName || user?.name || '');
+    setFormCoverLetter((prev) => (prev === expected ? prev : expected));
+  }, [coverLetterCustomized, formName, user?.name]);
+
   const focusFirstMissingField = (errs) => {
     if (errs.name) nameInputRef.current?.focus({ preventScroll: true });
     else if (errs.email) emailInputRef.current?.focus({ preventScroll: true });
@@ -413,6 +421,7 @@ export function JobPilotSpatialDeck({
   const applySelectedJobToForm = (job, { sourceLabel = 'Quick Application' } = {}) => {
     const safeUrl = safeExternalHref(job?.url || job?.originalUrl || '');
     const targetUrl = safeUrl !== '#' ? safeUrl : 'https://careers.jobpilot.example/apply';
+    selectedAgentJobRef.current = job;
     setFormJobLink(targetUrl);
     if (user?.name && !formName.trim()) setFormName(user.name);
     if (user?.email && !formEmail.trim()) setFormEmail(user.email);
@@ -543,9 +552,12 @@ export function JobPilotSpatialDeck({
     setFormErrors({ name: false, email: false, jobLink: false });
 
     if (!isAuthenticated) {
+      const resumeNote = formResumeFile
+        ? ` Note: "${formResumeFile.name}" was selected locally only and not uploaded.`
+        : '';
       setFormStatus({
         type: 'success',
-        message: `Preview packet prepared for ${nameTrim} (${linkTrim}). This static preview does not send real applications — run locally or sign in with a live backend to auto-apply.`,
+        message: `Preview packet prepared for ${nameTrim} (${linkTrim}).${resumeNote} This static preview does not send real applications — run locally or sign in with a live backend to auto-apply.`,
       });
       showHavenToast('Preview packet ready — sign in locally to submit');
       return;
@@ -1377,7 +1389,9 @@ export function JobPilotSpatialDeck({
                 Quick Application Form
               </h3>
               <p className="text-xs text-[#E2E8E5]">
-                Upload your resume, paste a job link (or let the agent pick one), and generate an ATS-ready application packet.
+                {isAuthenticated
+                  ? 'Upload your resume, paste a job link (or let the agent pick one), and generate an ATS-ready application packet.'
+                  : 'Static preview only — resume files stay in your browser and applications are not sent. Run locally to auto-apply.'}
               </p>
             </div>
             <button
@@ -1509,10 +1523,14 @@ export function JobPilotSpatialDeck({
             <textarea
               id="quick-cover-letter"
               name="coverLetter"
+              autoComplete="off"
               rows={5}
               data-testid="quick-app-cover-letter"
               value={formCoverLetter}
-              onChange={(e) => setFormCoverLetter(e.target.value)}
+              onChange={(e) => {
+                setFormCoverLetter(e.target.value);
+                setCoverLetterCustomized(true);
+              }}
               placeholder="Write or paste your tailored cover letter..."
               className="w-full rounded-2xl border border-white/25 bg-black/35 p-3 text-xs sm:text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#8ef0d6]"
             />
@@ -1537,7 +1555,9 @@ export function JobPilotSpatialDeck({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-[11px] text-[#E2E8E5]">
-                Verified profile &amp; encrypted session protection enabled.
+                {isAuthenticated
+                  ? 'Verified profile & encrypted session protection enabled.'
+                  : 'Static preview mode — run locally & sign in for encrypted auto-apply.'}
               </span>
               {isAuthenticated && mode === 'dashboard' && (
                 <label className="inline-flex items-center gap-1.5 text-xs text-white cursor-pointer">

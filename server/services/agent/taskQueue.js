@@ -28,15 +28,33 @@ export async function enqueueTask({
   return { task, created: true };
 }
 
-export async function claimNextTask(workerId = `${os.hostname()}-${process.pid}`, lockTimeoutMs = 60000) {
+export async function extendTaskLock(
+  taskId,
+  workerId = `${os.hostname()}-${process.pid}`,
+  lockTimeoutMs = 180000
+) {
+  const now = new Date();
+  const timeoutAt = new Date(now.getTime() + lockTimeoutMs);
+  return AgentTask.updateOne(
+    { _id: taskId, status: 'Processing', lockedBy: workerId },
+    { $set: { timeoutAt } }
+  );
+}
+
+export async function claimNextTask(
+  workerId = `${os.hostname()}-${process.pid}`,
+  lockTimeoutMs = 180000,
+  { excludeUserIds = [] } = {}
+) {
   const now = new Date();
   const timeoutAt = new Date(now.getTime() + lockTimeoutMs);
 
-  // First recover any stale locks whose timeout expired
+  // First recover any stale locks whose timeout expired without exceeding maxAttempts
   await AgentTask.updateMany(
     {
       status: 'Processing',
       timeoutAt: { $lt: now },
+      $expr: { $lt: ['$attempts', '$maxAttempts'] },
     },
     {
       $set: {
@@ -49,13 +67,33 @@ export async function claimNextTask(workerId = `${os.hostname()}-${process.pid}`
       },
     }
   );
-
-  // Atomically claim next eligible task
-  return AgentTask.findOneAndUpdate(
+  await AgentTask.updateMany(
     {
-      status: { $in: ['Pending', 'Retry Scheduled'] },
-      nextRunAt: { $lte: now },
+      status: 'Processing',
+      timeoutAt: { $lt: now },
+      $expr: { $gte: ['$attempts', '$maxAttempts'] },
     },
+    {
+      $set: {
+        status: 'Failed',
+        lockedBy: null,
+        lockedAt: null,
+        timeoutAt: null,
+        lastError: 'Task lock timed out after reaching max attempts',
+      },
+    }
+  );
+
+  // Atomically claim next eligible task (skipping users that already have an active task on this worker)
+  const filter = {
+    status: { $in: ['Pending', 'Retry Scheduled'] },
+    nextRunAt: { $lte: now },
+  };
+  if (excludeUserIds.length > 0) {
+    filter.userId = { $nin: excludeUserIds };
+  }
+  return AgentTask.findOneAndUpdate(
+    filter,
     {
       $set: {
         status: 'Processing',
