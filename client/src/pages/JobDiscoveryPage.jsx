@@ -43,6 +43,7 @@ export function JobDiscoveryPage() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeChip, setActiveChip] = useState('Latest Jobs');
+  const [totalInDb, setTotalInDb] = useState(0);
   const [filters, setFilters] = useState({
     search: '',
     location: '',
@@ -54,6 +55,7 @@ export function JobDiscoveryPage() {
     postedDays: '',
     eligibility: '',
     role: '',
+    sort: 'newest',
   });
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
@@ -86,6 +88,7 @@ export function JobDiscoveryPage() {
       });
       const { data } = await api.get('/jobs', { params });
       setJobs(data.jobs || []);
+      setTotalInDb(Number(data.totalInDb ?? data.total ?? (data.jobs || []).length));
     } catch (err) {
       setError(getApiErrorMessage(err, 'Failed to load jobs'));
     } finally {
@@ -117,6 +120,7 @@ export function JobDiscoveryPage() {
       postedDays: '',
       eligibility: '',
       role: '',
+      sort: 'newest',
       ...chip.filters,
     };
     setFilters(next);
@@ -319,6 +323,7 @@ export function JobDiscoveryPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <input
+            aria-label="Job Finder role or keywords"
             placeholder="Role / Keywords (uses Agent Preferences if empty)"
             value={finderForm.role}
             onChange={(e) => setFinderForm({ ...finderForm, role: e.target.value })}
@@ -326,6 +331,7 @@ export function JobDiscoveryPage() {
             className="rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-xs text-white placeholder:text-[#CBD5D1]"
           />
           <input
+            aria-label="Job Finder location"
             placeholder="Location (e.g. Hyderabad, Remote)"
             value={finderForm.location}
             onChange={(e) => setFinderForm({ ...finderForm, location: e.target.value })}
@@ -346,6 +352,7 @@ export function JobDiscoveryPage() {
             <option value={0} className="text-slate-900">Any Time</option>
           </select>
           <input
+            aria-label="Company ATS boards"
             placeholder="Company Boards (e.g. greenhouse:stripe, lever:figma)"
             value={finderForm.companyBoardsText}
             onChange={(e) => setFinderForm({ ...finderForm, companyBoardsText: e.target.value })}
@@ -438,10 +445,13 @@ export function JobDiscoveryPage() {
         className="glass-card rounded-3xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
       >
         <div className="sm:col-span-2">
-          <label className="block text-[11px] font-medium mb-1 text-white">Keyword / Company</label>
+          <label htmlFor="jobs-filter-search" className="block text-[11px] font-medium mb-1 text-white">
+            Keyword / Company
+          </label>
           <div className="relative">
             <Search className="h-4 w-4 absolute left-3 top-2.5 text-[#E2E8E5]" />
             <input
+              id="jobs-filter-search"
               value={filters.search}
               onChange={(e) => setFilters({ ...filters, search: e.target.value })}
               placeholder="Search title, company, skill..."
@@ -450,8 +460,11 @@ export function JobDiscoveryPage() {
           </div>
         </div>
         <div>
-          <label className="block text-[11px] font-medium mb-1">Location</label>
+          <label htmlFor="jobs-filter-location" className="block text-[11px] font-medium mb-1">
+            Location
+          </label>
           <input
+            id="jobs-filter-location"
             value={filters.location}
             onChange={(e) => setFilters({ ...filters, location: e.target.value })}
             placeholder="Hyderabad, Remote..."
@@ -459,8 +472,11 @@ export function JobDiscoveryPage() {
           />
         </div>
         <div>
-          <label className="block text-[11px] font-medium mb-1">Skill</label>
+          <label htmlFor="jobs-filter-skill" className="block text-[11px] font-medium mb-1">
+            Skill
+          </label>
           <input
+            id="jobs-filter-skill"
             value={filters.skill}
             onChange={(e) => setFilters({ ...filters, skill: e.target.value })}
             placeholder="Java, React..."
@@ -468,8 +484,11 @@ export function JobDiscoveryPage() {
           />
         </div>
         <div>
-          <label className="block text-[11px] font-medium mb-1">Min Salary (Annual)</label>
+          <label htmlFor="jobs-filter-min-salary" className="block text-[11px] font-medium mb-1">
+            Min Salary (Annual)
+          </label>
           <input
+            id="jobs-filter-min-salary"
             type="number"
             min={0}
             value={filters.minSalary}
@@ -479,8 +498,11 @@ export function JobDiscoveryPage() {
           />
         </div>
         <div>
-          <label className="block text-[11px] font-medium mb-1">Max Experience (Yrs)</label>
+          <label htmlFor="jobs-filter-max-exp" className="block text-[11px] font-medium mb-1">
+            Max Experience (Yrs)
+          </label>
           <input
+            id="jobs-filter-max-exp"
             type="number"
             min={0}
             value={filters.experienceMax}
@@ -490,8 +512,11 @@ export function JobDiscoveryPage() {
           />
         </div>
         <div>
-          <label className="block text-[11px] font-medium mb-1">Date Posted</label>
+          <label htmlFor="jobs-filter-posted" className="block text-[11px] font-medium mb-1">
+            Date Posted
+          </label>
           <select
+            id="jobs-filter-posted"
             value={filters.postedDays}
             onChange={(e) => setFilters({ ...filters, postedDays: e.target.value })}
             className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
@@ -502,10 +527,34 @@ export function JobDiscoveryPage() {
             <option value="30" className="text-slate-900">Last 30 Days</option>
           </select>
         </div>
+        <div>
+          <label htmlFor="jobs-filter-sort" className="block text-[11px] font-medium mb-1">
+            Sort By
+          </label>
+          <select
+            id="jobs-filter-sort"
+            data-testid="jobs-sort-select"
+            value={filters.sort}
+            onChange={(e) => {
+              const next = { ...filters, sort: e.target.value };
+              setFilters(next);
+              loadJobs(next);
+            }}
+            className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
+          >
+            <option value="newest" className="text-slate-900">Newest First</option>
+            <option value="match" className="text-slate-900">Best Match Score</option>
+            <option value="salary" className="text-slate-900">Highest Salary</option>
+            <option value="company" className="text-slate-900">Company A–Z</option>
+          </select>
+        </div>
         <div className="flex gap-2 items-end">
           <div className="flex-1">
-            <label className="block text-[11px] font-medium mb-1">Eligibility</label>
+            <label htmlFor="jobs-filter-eligibility" className="block text-[11px] font-medium mb-1">
+              Eligibility
+            </label>
             <select
+              id="jobs-filter-eligibility"
               value={filters.eligibility}
               onChange={(e) => setFilters({ ...filters, eligibility: e.target.value })}
               className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
@@ -524,6 +573,12 @@ export function JobDiscoveryPage() {
           </button>
         </div>
       </form>
+
+      {totalInDb > jobs.length && (
+        <div className="text-xs text-[#E2E8E5] px-1">
+          Showing {jobs.length} of {totalInDb} matching jobs. Narrow filters to view specific postings.
+        </div>
+      )}
 
       {/* Jobs List */}
       <div className="space-y-3">
@@ -630,10 +685,11 @@ export function JobDiscoveryPage() {
         {error && <p className="mt-2 text-xs text-rose-200">{error}</p>}
         <form onSubmit={handleImportSubmit} className="mt-4 space-y-3">
           <div>
-            <label className="block text-[11px] font-medium mb-1 text-white">
+            <label htmlFor="import-notification-file" className="block text-[11px] font-medium mb-1 text-white">
               Upload Supported Job Notification File (Optional)
             </label>
             <input
+              id="import-notification-file"
               type="file"
               accept=".txt,.json,.eml"
               onChange={async (e) => {
@@ -690,6 +746,7 @@ export function JobDiscoveryPage() {
             <input
               required
               autoFocus
+              aria-label="Job Title"
               placeholder="Job Title (e.g. Junior Java Developer)"
               value={importForm.title}
               onChange={(e) => setImportForm({ ...importForm, title: e.target.value })}
@@ -697,12 +754,14 @@ export function JobDiscoveryPage() {
             />
             <input
               required
+              aria-label="Company Name"
               placeholder="Company Name"
               value={importForm.company}
               onChange={(e) => setImportForm({ ...importForm, company: e.target.value })}
               className="rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
             />
             <input
+              aria-label="Job Location"
               placeholder="Location"
               value={importForm.location}
               onChange={(e) => setImportForm({ ...importForm, location: e.target.value })}
@@ -710,6 +769,7 @@ export function JobDiscoveryPage() {
             />
             <input
               required
+              aria-label="Original Job or LinkedIn URL"
               placeholder="Original Job / LinkedIn URL"
               value={importForm.originalUrl}
               onChange={(e) => setImportForm({ ...importForm, originalUrl: e.target.value })}
@@ -718,6 +778,7 @@ export function JobDiscoveryPage() {
           </div>
           <textarea
             required
+            aria-label="Job description and requirements"
             rows={4}
             placeholder="Paste full job description and requirements..."
             value={importForm.description}

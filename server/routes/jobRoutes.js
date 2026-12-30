@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { Job } from '../models/Job.js';
 import { JobMatch } from '../models/JobMatch.js';
@@ -156,18 +157,29 @@ router.get('/', requireAuth, async (req, res, next) => {
       filter.requiredSkills = new RegExp(escapeRegex(String(skill).trim()), 'i');
     }
     if (experienceMax !== undefined && experienceMax !== '') {
-      filter.experienceMin = { $lte: Number(experienceMax) };
+      const expNum = Number(experienceMax);
+      if (!Number.isFinite(expNum) || expNum < 0) {
+        throw new AppError('experienceMax must be a non-negative number', 400);
+      }
+      filter.experienceMin = { $lte: expNum };
     }
     if (minSalary !== undefined && minSalary !== '') {
+      const salNum = Number(minSalary);
+      if (!Number.isFinite(salNum) || salNum < 0) {
+        throw new AppError('minSalary must be a non-negative number', 400);
+      }
       andClauses.push({
         $or: [
-          { salaryMax: { $gte: Number(minSalary) } },
-          { salaryMin: { $gte: Number(minSalary) } },
+          { salaryMax: { $gte: salNum } },
+          { salaryMin: { $gte: salNum } },
         ],
       });
     }
     if (postedDays !== undefined && postedDays !== '') {
       const daysNum = Number(postedDays);
+      if (!Number.isFinite(daysNum) || daysNum < 0) {
+        throw new AppError('postedDays must be a non-negative number', 400);
+      }
       if (daysNum > 0) {
         filter.postedAt = { $gte: new Date(Date.now() - daysNum * 24 * 60 * 60 * 1000) };
       }
@@ -176,7 +188,23 @@ router.get('/', requireAuth, async (req, res, next) => {
       filter.$and = andClauses;
     }
 
-    const jobs = await Job.find(filter).sort({ detectedAt: -1, postedAt: -1 }).limit(200);
+    const limitNum = req.query.limit
+      ? Math.max(1, Math.min(500, Number(req.query.limit) || 200))
+      : String(req.query.sort || 'newest') === 'match'
+        ? 500
+        : 200;
+    const sortKey = String(req.query.sort || 'newest');
+    const dbSort =
+      sortKey === 'salary'
+        ? { salaryMax: -1, detectedAt: -1 }
+        : sortKey === 'company'
+          ? { company: 1, title: 1 }
+          : { detectedAt: -1, postedAt: -1 };
+
+    const [totalInDb, jobs] = await Promise.all([
+      Job.countDocuments(filter),
+      Job.find(filter).sort(dbSort).limit(limitNum),
+    ]);
     const jobIds = jobs.map((j) => j._id);
 
     const [matches, applications] = await Promise.all([
@@ -193,11 +221,20 @@ router.get('/', requireAuth, async (req, res, next) => {
       application: appMap.get(String(j._id)) || null,
     }));
 
+    if (sortKey === 'match') {
+      enriched.sort((a, b) => (b.match?.overallScore ?? -1) - (a.match?.overallScore ?? -1));
+    }
+
     if (eligibility) {
       enriched = enriched.filter((item) => item.match?.eligibilityStatus === eligibility);
     }
 
-    res.json({ jobs: enriched, total: enriched.length });
+    res.json({
+      jobs: enriched,
+      total: enriched.length,
+      totalInDb,
+      truncated: totalInDb > jobs.length,
+    });
   } catch (err) {
     next(err);
   }
@@ -286,7 +323,12 @@ router.post('/analyze', requireAuth, async (req, res, next) => {
     }
 
     const query = { userId: req.userId };
-    if (req.body.jobId) query._id = req.body.jobId;
+    if (req.body?.jobId !== undefined && req.body?.jobId !== '') {
+      if (typeof req.body.jobId !== 'string' || !mongoose.Types.ObjectId.isValid(req.body.jobId)) {
+        throw new AppError('Invalid jobId', 400);
+      }
+      query._id = req.body.jobId;
+    }
     const jobs = await Job.find(query);
 
     const results = [];

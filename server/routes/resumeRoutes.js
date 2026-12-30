@@ -90,9 +90,12 @@ router.put('/:id', requireAuth, async (req, res, next) => {
     const resume = await Resume.findOne({ _id: req.params.id, userId: req.userId });
     if (!resume) throw new AppError('Resume not found', 404);
 
-    if (req.body.title) resume.title = String(req.body.title).trim();
-    if (req.body.rawText) resume.rawText = String(req.body.rawText);
-    if (req.body.parsedData) {
+    if (req.body?.title) resume.title = String(req.body.title).trim().slice(0, 160);
+    if (req.body?.rawText) resume.rawText = String(req.body.rawText).slice(0, 200000);
+    if (req.body?.parsedData !== undefined) {
+      if (!req.body.parsedData || typeof req.body.parsedData !== 'object' || Array.isArray(req.body.parsedData)) {
+        throw new AppError('parsedData must be a JSON object', 400);
+      }
       resume.parsedData = { ...resume.parsedData?.toObject?.(), ...req.body.parsedData };
     }
     if (req.body.isDefault === true) {
@@ -136,7 +139,8 @@ router.get('/:id/download', requireAuth, async (req, res, next) => {
     const resume = await Resume.findOne({ _id: req.params.id, userId: req.userId });
     if (!resume) throw new AppError('Resume not found', 404);
 
-    const safeName = `${resume.title.replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`;
+    const sanitizedTitle = String(resume.title || 'resume').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+    const safeName = `${sanitizedTitle || 'resume'}.pdf`;
     const pdfBuffer = await buildResumePdfBuffer(resume);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);

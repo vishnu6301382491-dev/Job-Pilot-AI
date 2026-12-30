@@ -297,9 +297,10 @@ router.put('/:id/answers', requireAuth, async (req, res, next) => {
     const application = await Application.findOne({ _id: req.params.id, userId: req.userId });
     if (!application) throw new AppError('Application not found', 404);
 
-    const updates = req.body.answers || [];
+    const updates = Array.isArray(req.body?.answers) ? req.body.answers : [];
     const savedToProfile = [];
     for (const u of updates) {
+      if (!u || typeof u !== 'object') continue;
       const idx = application.preparedAnswers.findIndex((a) => a.fieldKey === u.fieldKey);
       if (idx >= 0) {
         const cleanAnswer = String(u.answer || '').trim();
@@ -408,7 +409,7 @@ router.put('/:id/status', requireAuth, async (req, res, next) => {
       'Rejected',
       'Offer Received',
     ];
-    const { status, notes } = req.body;
+    const { status, notes } = req.body || {};
     if (status && !allowedStatuses.includes(status)) {
       throw new AppError('Invalid application status', 400);
     }

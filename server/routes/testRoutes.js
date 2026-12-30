@@ -110,12 +110,20 @@ router.get('/results', requireAuth, (_req, res) => {
 });
 
 router.post('/run', requireAuth, async (req, res) => {
+  if (env.NODE_ENV === 'production') {
+    return res.status(403).json({
+      error: 'Running server test suites via HTTP is disabled in production.',
+    });
+  }
   if (activeTestRunPromise) {
     return res.status(409).json({
       error: 'A test suite run is already in progress. Please wait for it to finish.',
     });
   }
   const suite = String(req.body?.suite || 'all');
+  if (!Object.prototype.hasOwnProperty.call(SUITE_MAP, suite)) {
+    return res.status(400).json({ error: `Unknown test suite: ${suite}` });
+  }
   activeTestRunPromise = runVitestSuite(suite);
   try {
     const results = await activeTestRunPromise;

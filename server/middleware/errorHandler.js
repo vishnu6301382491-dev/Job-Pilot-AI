@@ -37,7 +37,15 @@ export function errorHandler(err, req, res, _next) {
     return res.status(400).json({ error: 'Invalid resource identifier' });
   }
 
-  const statusCode = err?.statusCode || 500;
+  if (err?.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Invalid JSON request payload' });
+  }
+
+  if (err?.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Request payload exceeds the 2MB size limit' });
+  }
+
+  const statusCode = err?.statusCode || err?.status || 500;
   const isAppError = err instanceof AppError;
   if (statusCode >= 500) {
     logger.error('Unhandled server error', {

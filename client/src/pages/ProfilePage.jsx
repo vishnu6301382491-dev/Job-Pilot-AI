@@ -258,14 +258,14 @@ export function ProfilePage() {
 
       {/* Personal Information */}
       <Section title="Personal Information">
-        <Input label="Full Name" value={form.fullName} onChange={(v) => setForm({ ...form, fullName: v })} />
-        <Input label="Email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} />
-        <Input label="Phone Number" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />
-        <Input label="Current Location" value={form.currentLocation} onChange={(v) => setForm({ ...form, currentLocation: v })} />
+        <Input label="Full Name" autoComplete="name" value={form.fullName} onChange={(v) => setForm({ ...form, fullName: v })} />
+        <Input label="Email" type="email" autoComplete="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} />
+        <Input label="Phone Number" type="tel" autoComplete="tel" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />
+        <Input label="Current Location" autoComplete="address-level2" value={form.currentLocation} onChange={(v) => setForm({ ...form, currentLocation: v })} />
         <Input label="Preferred Locations (CSV)" value={form.preferredLocations} onChange={(v) => setForm({ ...form, preferredLocations: v })} />
-        <Input label="LinkedIn Profile URL" value={form.linkedinUrl} onChange={(v) => setForm({ ...form, linkedinUrl: v })} />
-        <Input label="GitHub URL" value={form.githubUrl} onChange={(v) => setForm({ ...form, githubUrl: v })} />
-        <Input label="Portfolio URL" value={form.portfolioUrl} onChange={(v) => setForm({ ...form, portfolioUrl: v })} />
+        <Input label="LinkedIn Profile URL" type="url" autoComplete="url" value={form.linkedinUrl} onChange={(v) => setForm({ ...form, linkedinUrl: v })} />
+        <Input label="GitHub URL" type="url" autoComplete="url" value={form.githubUrl} onChange={(v) => setForm({ ...form, githubUrl: v })} />
+        <Input label="Portfolio URL" type="url" autoComplete="url" value={form.portfolioUrl} onChange={(v) => setForm({ ...form, portfolioUrl: v })} />
       </Section>
 
       {/* Education */}
@@ -277,8 +277,11 @@ export function ProfilePage() {
         <Input label="University" value={form.university} onChange={(v) => setForm({ ...form, university: v })} />
         <Input label="Graduation Year" type="number" value={form.graduationYear} onChange={(v) => setForm({ ...form, graduationYear: v })} />
         <div>
-          <label className="block text-xs font-medium mb-1">Score Type</label>
+          <label htmlFor="profile-score-type" className="block text-xs font-medium mb-1">
+            Score Type
+          </label>
           <select
+            id="profile-score-type"
             value={form.scoreType}
             onChange={(e) => setForm({ ...form, scoreType: e.target.value })}
             className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
@@ -294,8 +297,11 @@ export function ProfilePage() {
       {/* Employment */}
       <Section title="Employment">
         <div>
-          <label className="block text-xs font-medium mb-1">Fresher / Experienced</label>
+          <label htmlFor="profile-employment-status" className="block text-xs font-medium mb-1">
+            Fresher / Experienced
+          </label>
           <select
+            id="profile-employment-status"
             value={form.status}
             onChange={(e) => setForm({ ...form, status: e.target.value })}
             className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
@@ -305,11 +311,14 @@ export function ProfilePage() {
           </select>
         </div>
         <Input label="Total Experience (Years)" type="number" step="0.5" value={form.totalExperienceYears} onChange={(v) => setForm({ ...form, totalExperienceYears: v })} />
-        <Input label="Current Company" value={form.currentCompany} onChange={(v) => setForm({ ...form, currentCompany: v })} />
+        <Input label="Current Company" autoComplete="organization" value={form.currentCompany} onChange={(v) => setForm({ ...form, currentCompany: v })} />
         <Input label="Notice Period (Days)" type="number" value={form.noticePeriodDays} onChange={(v) => setForm({ ...form, noticePeriodDays: v })} />
         <div className="sm:col-span-2">
-          <label className="block text-xs font-medium mb-1">Internship Experience</label>
+          <label htmlFor="profile-internship-experience" className="block text-xs font-medium mb-1">
+            Internship Experience
+          </label>
           <textarea
+            id="profile-internship-experience"
             rows={2}
             value={form.internshipExperience}
             onChange={(e) => setForm({ ...form, internshipExperience: e.target.value })}
@@ -353,6 +362,7 @@ export function ProfilePage() {
           <div key={idx} className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <input
+                aria-label={`Project ${idx + 1} title`}
                 placeholder="Project Title"
                 value={proj.title}
                 onChange={(e) => {
@@ -364,6 +374,8 @@ export function ProfilePage() {
               />
               <button
                 type="button"
+                aria-label={`Remove project ${proj.title || idx + 1}`}
+                title="Remove project"
                 onClick={() =>
                   setForm({
                     ...form,
@@ -376,6 +388,7 @@ export function ProfilePage() {
               </button>
             </div>
             <input
+              aria-label={`Project ${idx + 1} technologies`}
               placeholder="Technologies (e.g. Java, Spring Boot, SQL)"
               value={Array.isArray(proj.technologies) ? proj.technologies.join(', ') : proj.technologies || ''}
               onChange={(e) => {
@@ -386,6 +399,7 @@ export function ProfilePage() {
               className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
             />
             <textarea
+              aria-label={`Project ${idx + 1} description`}
               rows={2}
               placeholder="Project description"
               value={proj.description}
@@ -502,6 +516,7 @@ export function ProfilePage() {
             {form.screeningAnswers.map((sa, idx) => (
               <div key={idx} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 items-center">
                 <input
+                  aria-label={`Screening question ${idx + 1}`}
                   placeholder="Question (e.g. Current City)"
                   value={sa.question || sa.fieldKey || ''}
                   onChange={(e) => {
@@ -512,6 +527,7 @@ export function ProfilePage() {
                   className="rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-xs text-white placeholder:text-[#CBD5D1]"
                 />
                 <input
+                  aria-label={`Screening answer ${idx + 1}`}
                   placeholder="Your Verified Answer"
                   value={sa.answer || ''}
                   onChange={(e) => {
@@ -523,6 +539,8 @@ export function ProfilePage() {
                 />
                 <button
                   type="button"
+                  aria-label={`Remove screening answer ${sa.question || sa.fieldKey || idx + 1}`}
+                  title="Remove screening answer"
                   onClick={() =>
                     setForm({
                       ...form,
@@ -551,13 +569,21 @@ function Section({ title, children }) {
   );
 }
 
-function Input({ label, value, onChange, type = 'text', step }) {
+function Input({ label, value, onChange, type = 'text', step, autoComplete = 'off' }) {
+  const id = `profile-${String(label)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')}`;
   return (
     <div>
-      <label className="block text-xs font-medium mb-1 text-white">{label}</label>
+      <label htmlFor={id} className="block text-xs font-medium mb-1 text-white">
+        {label}
+      </label>
       <input
+        id={id}
         type={type}
         step={step}
+        autoComplete={autoComplete}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#8ef0d6]"

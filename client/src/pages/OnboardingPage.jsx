@@ -131,18 +131,25 @@ export function OnboardingPage() {
             <h2 className="font-semibold text-white">Personal &amp; Education Details</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium mb-1 text-white">Full Name</label>
+                <label htmlFor="onboard-full-name" className="block text-xs font-medium mb-1 text-white">
+                  Full Name
+                </label>
                 <input
+                  id="onboard-full-name"
+                  autoComplete="name"
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                   className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1 text-white">
+                <label htmlFor="onboard-phone" className="block text-xs font-medium mb-1 text-white">
                   Phone Number
                 </label>
                 <input
+                  id="onboard-phone"
+                  type="tel"
+                  autoComplete="tel"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   placeholder="+91-90000-00000"
@@ -150,39 +157,49 @@ export function OnboardingPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1 text-white">
+                <label htmlFor="onboard-location" className="block text-xs font-medium mb-1 text-white">
                   Current Location
                 </label>
                 <input
+                  id="onboard-location"
+                  autoComplete="address-level2"
                   value={form.currentLocation}
                   onChange={(e) => setForm({ ...form, currentLocation: e.target.value })}
                   className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1 text-white">
+                <label htmlFor="onboard-degree" className="block text-xs font-medium mb-1 text-white">
                   Degree &amp; Branch
                 </label>
                 <input
+                  id="onboard-degree"
+                  autoComplete="off"
                   value={form.degree}
                   onChange={(e) => setForm({ ...form, degree: e.target.value })}
                   className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1 text-white">College</label>
+                <label htmlFor="onboard-college" className="block text-xs font-medium mb-1 text-white">
+                  College
+                </label>
                 <input
+                  id="onboard-college"
+                  autoComplete="organization"
                   value={form.college}
                   onChange={(e) => setForm({ ...form, college: e.target.value })}
                   className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1 text-white">
+                <label htmlFor="onboard-grad-year" className="block text-xs font-medium mb-1 text-white">
                   Graduation Year
                 </label>
                 <input
+                  id="onboard-grad-year"
                   type="number"
+                  autoComplete="off"
                   value={form.graduationYear}
                   onChange={(e) => setForm({ ...form, graduationYear: e.target.value })}
                   className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
@@ -206,10 +223,11 @@ export function OnboardingPage() {
           <div className="space-y-4">
             <h2 className="font-semibold text-white">Skills &amp; Target Job Roles</h2>
             <div>
-              <label className="block text-xs font-medium mb-1 text-white">
+              <label htmlFor="onboard-skills" className="block text-xs font-medium mb-1 text-white">
                 Verified Technical Skills (comma-separated)
               </label>
               <textarea
+                id="onboard-skills"
                 rows={3}
                 value={form.skills}
                 onChange={(e) => setForm({ ...form, skills: e.target.value })}
@@ -217,30 +235,36 @@ export function OnboardingPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1 text-white">
+              <label htmlFor="onboard-roles" className="block text-xs font-medium mb-1 text-white">
                 Preferred Job Roles (comma-separated)
               </label>
               <input
+                id="onboard-roles"
+                autoComplete="off"
                 value={form.preferredRoles}
                 onChange={(e) => setForm({ ...form, preferredRoles: e.target.value })}
                 className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1 text-white">
+              <label htmlFor="onboard-preferred-locations" className="block text-xs font-medium mb-1 text-white">
                 Preferred Locations
               </label>
               <input
+                id="onboard-preferred-locations"
+                autoComplete="off"
                 value={form.preferredLocations}
                 onChange={(e) => setForm({ ...form, preferredLocations: e.target.value })}
                 className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1 text-white">
+              <label htmlFor="onboard-keywords" className="block text-xs font-medium mb-1 text-white">
                 Search Keywords (comma-separated)
               </label>
               <input
+                id="onboard-keywords"
+                autoComplete="off"
                 value={form.keywords}
                 onChange={(e) => setForm({ ...form, keywords: e.target.value })}
                 placeholder="Java, Spring Boot, React"
@@ -249,25 +273,29 @@ export function OnboardingPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium mb-1 text-white">
+                <label htmlFor="onboard-min-salary" className="block text-xs font-medium mb-1 text-white">
                   Minimum Salary (Annual)
                 </label>
                 <input
+                  id="onboard-min-salary"
                   type="number"
                   min={0}
+                  autoComplete="off"
                   value={form.minSalary}
                   onChange={(e) => setForm({ ...form, minSalary: e.target.value })}
                   className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1 text-white">
+                <label htmlFor="onboard-daily-limit" className="block text-xs font-medium mb-1 text-white">
                   Daily Auto-Apply Limit
                 </label>
                 <input
+                  id="onboard-daily-limit"
                   type="number"
                   min={1}
                   max={100}
+                  autoComplete="off"
                   value={form.maxApplicationsPerDay}
                   onChange={(e) => setForm({ ...form, maxApplicationsPerDay: e.target.value })}
                   className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"

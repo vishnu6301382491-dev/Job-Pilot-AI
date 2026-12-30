@@ -346,4 +346,120 @@ describe('Step 2 Audit Fixes Integration Tests', () => {
       await new Promise((resolve) => server.close(resolve));
     }
   });
+
+  it('rejects NoSQL jobId operators, invalid numeric filters/ports, unknown test suites, non-array answers, malformed JSON, and honors DEMO_MODE', async () => {
+    const { token } = await registerRealUser('hardening.check@example.com');
+
+    // NoSQL operator injection rejected on /jobs/analyze and /agent/run-cycle
+    const analyzeInject = await request(app)
+      .post('/api/jobs/analyze')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ jobId: { $ne: null } });
+    expect(analyzeInject.status).toBe(400);
+
+    const cycleInject = await request(app)
+      .post('/api/agent/run-cycle')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ jobId: { $ne: null } });
+    expect(cycleInject.status).toBe(400);
+
+    // Invalid numeric query params rejected cleanly instead of CastError
+    const badMinSalary = await request(app)
+      .get('/api/jobs?minSalary=abc')
+      .set('Authorization', `Bearer ${token}`);
+    expect(badMinSalary.status).toBe(400);
+    expect(badMinSalary.body.error).toMatch(/minSalary/i);
+
+    const badExp = await request(app)
+      .get('/api/jobs?experienceMax=-2')
+      .set('Authorization', `Bearer ${token}`);
+    expect(badExp.status).toBe(400);
+
+    // Import two jobs and verify sort + totalInDb + truncated metadata
+    await request(app)
+      .post('/api/jobs/import')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        title: 'Zeta Role',
+        company: 'Zeta Corp',
+        description: 'Java backend engineer.',
+        originalUrl: 'https://jobs.example.com/zeta',
+        enqueueForAgent: false,
+      });
+    const alphaJobRes = await request(app)
+      .post('/api/jobs/import')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        title: 'Alpha Role',
+        company: 'Alpha Corp',
+        description: 'React frontend engineer.',
+        originalUrl: 'https://jobs.example.com/alpha',
+        enqueueForAgent: false,
+      });
+
+    const sortedCompany = await request(app)
+      .get('/api/jobs?sort=company&limit=1')
+      .set('Authorization', `Bearer ${token}`);
+    expect(sortedCompany.status).toBe(200);
+    expect(sortedCompany.body.jobs).toHaveLength(1);
+    expect(sortedCompany.body.jobs[0].company).toBe('Alpha Corp');
+    expect(sortedCompany.body.totalInDb).toBe(2);
+    expect(sortedCompany.body.truncated).toBe(true);
+
+    // Invalid SMTP port (0 and 999999) rejected with 400
+    for (const badPort of [0, 999999]) {
+      const smtpRes = await request(app)
+        .put('/api/auth/settings')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          smtpConfig: {
+            host: 'smtp.gmail.com',
+            port: badPort,
+            secure: false,
+            user: 'test@example.com',
+            pass: 'abcdefghijklmnop',
+          },
+        });
+      expect(smtpRes.status).toBe(400);
+      expect(smtpRes.body.error).toMatch(/port/i);
+    }
+
+    // Non-array answers on PUT /api/applications/:id/answers does not throw 500
+    const prep = await request(app)
+      .post('/api/applications/prepare')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ jobId: alphaJobRes.body.job._id });
+    expect(prep.status).toBe(201);
+    const badAnswers = await request(app)
+      .put(`/api/applications/${prep.body.application._id}/answers`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ answers: 'not-an-array' });
+    expect(badAnswers.status).toBe(200);
+
+    // Unknown test suite rejected with 400
+    const badSuite = await request(app)
+      .post('/api/tests/run')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ suite: '__nonexistent__' });
+    expect(badSuite.status).toBe(400);
+    expect(badSuite.body.error).toMatch(/Unknown test suite/i);
+
+    // Malformed JSON payload returns 400 Invalid JSON request payload
+    const badJson = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email": broken}');
+    expect(badJson.status).toBe(400);
+    expect(badJson.body.error).toMatch(/Invalid JSON/i);
+
+    // DEMO_MODE=false blocks POST /api/auth/demo-login with 403
+    const origDemoMode = env.DEMO_MODE;
+    try {
+      env.DEMO_MODE = false;
+      const blockedDemo = await request(app).post('/api/auth/demo-login');
+      expect(blockedDemo.status).toBe(403);
+    } finally {
+      env.DEMO_MODE = origDemoMode;
+    }
+  });
 });

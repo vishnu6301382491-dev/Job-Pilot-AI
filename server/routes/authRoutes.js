@@ -202,6 +202,9 @@ router.post('/login', authLimiter, validateBody(loginSchema), async (req, res, n
 
 router.post('/demo-login', authLimiter, async (_req, res, next) => {
   try {
+    if (!env.DEMO_MODE) {
+      throw new AppError('Demo mode is disabled on this server.', 403);
+    }
     const demoUser = await ensureDemoUser();
     await seedDemoDataForUser(demoUser._id, { resetExisting: false });
     const token = signJwt(demoUser);
@@ -300,8 +303,8 @@ router.get('/me', requireAuth, async (req, res) => {
 router.put('/settings', requireAuth, async (req, res, next) => {
   try {
     const allowed = {};
-    if (req.body.name) allowed.name = String(req.body.name).trim();
-    if (typeof req.body.onboardingCompleted === 'boolean') {
+    if (req.body?.name) allowed.name = String(req.body.name).trim().slice(0, 120);
+    if (typeof req.body?.onboardingCompleted === 'boolean') {
       allowed.onboardingCompleted = req.body.onboardingCompleted;
     }
     if (req.body.notificationPrefs) {
@@ -360,9 +363,14 @@ router.put('/settings', requireAuth, async (req, res, next) => {
         if (!pass) {
           throw new AppError('SMTP password or app password is required to save SMTP settings.', 400);
         }
+        const rawPort = req.body.smtpConfig.port;
+        const portNum = rawPort === undefined || rawPort === null || rawPort === '' ? 587 : Number(rawPort);
+        if (!Number.isInteger(portNum) || portNum < 1 || portNum > 65535) {
+          throw new AppError('SMTP port must be an integer between 1 and 65535.', 400);
+        }
         const cfgPayload = {
           host: hostTrimmed,
-          port: Number(req.body.smtpConfig.port || 587),
+          port: portNum,
           secure: Boolean(req.body.smtpConfig.secure),
           user: String(req.body.smtpConfig.user).trim(),
           pass,
@@ -388,7 +396,7 @@ router.put('/settings', requireAuth, async (req, res, next) => {
         theme: ['system', 'light', 'dark'].includes(req.body.accountSettings.theme)
           ? req.body.accountSettings.theme
           : req.user.accountSettings?.theme || 'system',
-        timezone: String(req.body.accountSettings.timezone || 'Asia/Kolkata'),
+        timezone: String(req.body.accountSettings.timezone || 'Asia/Kolkata').slice(0, 80),
       };
     }
 

@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { AgentSettings } from '../models/AgentSettings.js';
 import { AgentActivity } from '../models/AgentActivity.js';
@@ -380,7 +381,7 @@ router.put('/settings', requireAuth, validateBody(agentSettingsUpdateSchema), as
 
 router.get('/activity', requireAuth, async (req, res, next) => {
   try {
-    const limit = Math.min(200, Number(req.query.limit || 50));
+    const limit = Math.max(1, Math.min(200, Number(req.query.limit || 50) || 50));
     const activities = await AgentActivity.find({ userId: req.userId })
       .populate('jobId', 'title company')
       .sort({ createdAt: -1 })
@@ -408,6 +409,11 @@ router.post('/run-cycle', requireAuth, async (req, res, next) => {
     }
 
     const { jobId, enqueueOnly } = req.body || {};
+    if (jobId !== undefined && jobId !== '') {
+      if (typeof jobId !== 'string' || !mongoose.Types.ObjectId.isValid(jobId)) {
+        throw new AppError('Invalid jobId', 400);
+      }
+    }
     const jobs = jobId
       ? await Job.find({ _id: jobId, userId: req.userId })
       : await Job.find({ userId: req.userId }).sort({ detectedAt: -1 }).limit(5);
