@@ -5,6 +5,17 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: process.env.GITHUB_PAGES === 'true' ? '/Job-Pilot-AI/' : '/',
   plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom', 'react-hook-form'],
+          'charts-vendor': ['recharts'],
+          'motion-icons': ['framer-motion', 'lucide-react'],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {

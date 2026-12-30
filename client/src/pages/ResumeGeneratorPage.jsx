@@ -68,6 +68,7 @@ export function ResumeGeneratorPage() {
 
         <div className="mt-5 flex flex-wrap gap-3">
           <select
+            aria-label="Select target job for resume generation"
             value={selectedJobId}
             onChange={(e) => setSelectedJobId(e.target.value)}
             className="flex-1 min-w-64 rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white"

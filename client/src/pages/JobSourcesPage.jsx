@@ -122,12 +122,14 @@ export function JobSourcesPage() {
           </span>
         </div>
         <input
+          aria-label="Job alert email subject"
           value={alertEmail.subject}
           onChange={(e) => setAlertEmail({ ...alertEmail, subject: e.target.value })}
           placeholder="Email Subject"
           className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
         />
         <textarea
+          aria-label="Job alert email body"
           rows={5}
           value={alertEmail.body}
           onChange={(e) => setAlertEmail({ ...alertEmail, body: e.target.value })}
@@ -150,12 +152,14 @@ export function JobSourcesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input
             required
+            aria-label="Source name"
             placeholder="Source Name"
             value={newSource.name}
             onChange={(e) => setNewSource({ ...newSource, name: e.target.value })}
             className="rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
           />
           <select
+            aria-label="Source type"
             value={newSource.type}
             onChange={(e) => setNewSource({ ...newSource, type: e.target.value })}
             className="rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
@@ -167,6 +171,7 @@ export function JobSourcesPage() {
           </select>
           <input
             required
+            aria-label="Feed or API URL"
             type="url"
             placeholder={newSource.type === 'rss_feed' ? 'https://.../jobs.rss' : 'https://.../api/jobs'}
             value={newSource.type === 'rss_feed' ? newSource.feedUrl : newSource.apiEndpoint}

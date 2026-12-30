@@ -116,7 +116,7 @@ export function DashboardLayout() {
           </div>
           <div className="min-w-0">
             <div className="text-sm font-bold tracking-tight text-white">JobPilot AI</div>
-            <div className="text-[11px] text-[#E2E8E5] truncate">Spatial Autonomous Job Search</div>
+            <div className="text-[11px] text-[#E2E8E5]">Autonomous Job Search</div>
           </div>
         </Link>
 

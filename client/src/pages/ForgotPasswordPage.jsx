@@ -58,9 +58,9 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="haven-shell haven-stage relative z-10 min-h-screen flex items-center justify-center px-4 py-12">
-      <div className="haven-stage-tilt haven-window w-full max-w-md rounded-3xl sm:rounded-[2.4rem] p-7 sm:p-8">
-        <Link to="/" className="flex items-center gap-2.5 mb-6">
+    <div className="haven-shell haven-stage relative z-10 min-h-screen flex items-center justify-center px-4 py-5">
+      <div className="haven-stage-tilt haven-window w-full max-w-md rounded-3xl sm:rounded-[2.4rem] p-5 sm:p-6">
+        <Link to="/" className="flex items-center gap-2.5 mb-4">
           <div
             className="flex h-9 w-9 items-center justify-center rounded-xl text-[#0B1F1A] shadow-md"
             style={{ background: 'var(--grad)' }}
@@ -75,20 +75,29 @@ export function ForgotPasswordPage() {
           <div
             role="note"
             data-testid="forgot-static-notice"
-            className="mt-4 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs sm:text-sm text-amber-100 space-y-2.5"
+            className="mt-3.5 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-100 space-y-2"
           >
             <p className="font-semibold text-amber-200">Static GitHub Pages Preview</p>
             <p>
-              No backend server is connected here, so password reset is disabled on this page. Run{' '}
-              <code className="font-mono">npm run dev</code> locally and open:
+              This hosted copy has no live backend server attached. Run{' '}
+              <code className="font-mono">npm run dev</code> locally (or configure{' '}
+              <code className="font-mono">VITE_API_URL</code>) to reset passwords.
             </p>
-            <a
-              href={LOCAL_FORGOT_PASSWORD_URL}
-              className="inline-flex w-full items-center justify-center rounded-full px-4 py-2 text-center text-xs sm:text-sm font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
-              style={{ background: 'var(--grad)' }}
-            >
-              Open Local Password Reset (localhost:5173)
-            </a>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <a
+                href={LOCAL_FORGOT_PASSWORD_URL}
+                className="inline-flex w-full items-center justify-center rounded-full px-3.5 py-2 text-center text-xs font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
+                style={{ background: 'var(--grad)' }}
+              >
+                Open Local Reset
+              </a>
+              <Link
+                to="/"
+                className="inline-flex w-full items-center justify-center rounded-full border border-white/25 bg-black/35 hover:bg-black/45 px-3.5 py-2 text-center text-xs font-semibold text-white transition"
+              >
+                Explore Preview
+              </Link>
+            </div>
           </div>
         )}
 

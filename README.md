@@ -118,3 +118,13 @@ npm run test:e2e
 # Reset demo baseline data
 npm run reset-demo
 ```
+
+---
+
+## Connecting a Live Backend to GitHub Pages (Optional)
+
+GitHub Pages (`https://vishnu6301382491-dev.github.io/Job-Pilot-AI/`) serves static files only, so sign-in and auto-apply are automatically paused there until a live Express + MongoDB backend is configured:
+
+1. Deploy `server/` and `worker/` to a Node host (e.g., Render, Railway, or Fly.io) with MongoDB Atlas (`MONGODB_URI`), unique production `JWT_SECRET` and `TOKEN_ENCRYPTION_KEY`, and `CLIENT_URL=https://vishnu6301382491-dev.github.io` (comma-separated origins are supported).
+2. In your GitHub repo **Settings → Secrets and variables → Actions → Variables**, add `VITE_API_URL=https://<your-api-domain>/api`.
+3. Re-run the **Deploy Frontend to GitHub Pages** workflow. Live sign-in, registration, and guest demo login will activate automatically.

@@ -83,6 +83,7 @@ export function ApplicationTrackerPage() {
           </p>
         </div>
         <select
+          aria-label="Filter applications by status"
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
           className="rounded-xl border border-white/25 bg-black/35 px-3.5 py-2 text-sm text-white"
@@ -161,6 +162,7 @@ export function ApplicationTrackerPage() {
                     </td>
                     <td className="px-4 py-3">
                       <select
+                        aria-label={`Application status for ${app.jobId?.title || 'role'}`}
                         value={app.status}
                         onChange={(e) => handleStatusChange(app._id, e.target.value)}
                         className="rounded-lg border border-white/25 bg-black/35 px-2 py-1 text-xs text-white"

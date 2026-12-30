@@ -267,8 +267,12 @@ export function SettingsPage() {
 
       <form onSubmit={handleSave} className="glass-card rounded-3xl p-6 space-y-5">
         <div>
-          <label className="block text-xs font-medium mb-1 text-white">Display Name</label>
+          <label htmlFor="settings-display-name" className="block text-xs font-medium mb-1 text-white">
+            Display Name
+          </label>
           <input
+            id="settings-display-name"
+            autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
@@ -369,11 +373,13 @@ export function SettingsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium mb-1 text-white">
+              <label htmlFor="settings-recipient-email" className="block text-xs font-medium mb-1 text-white">
                 Updates Recipient Email
               </label>
               <input
+                id="settings-recipient-email"
                 type="email"
+                autoComplete="email"
                 value={recipientEmail}
                 onChange={(e) => setRecipientEmail(e.target.value)}
                 placeholder="you@gmail.com"
@@ -381,8 +387,11 @@ export function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1 text-white">Delivery Mode</label>
+              <label htmlFor="settings-digest-mode" className="block text-xs font-medium mb-1 text-white">
+                Delivery Mode
+              </label>
               <select
+                id="settings-digest-mode"
                 value={digestMode}
                 onChange={(e) => setDigestMode(e.target.value)}
                 className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-xs text-white"
@@ -413,8 +422,12 @@ export function SettingsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-medium mb-1 text-white">SMTP Host</label>
+              <label htmlFor="settings-smtp-host" className="block text-xs font-medium mb-1 text-white">
+                SMTP Host
+              </label>
               <input
+                id="settings-smtp-host"
+                autoComplete="off"
                 value={smtpHost}
                 onChange={(e) => setSmtpHost(e.target.value)}
                 placeholder="smtp.gmail.com"
@@ -422,9 +435,13 @@ export function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1 text-white">Port</label>
+              <label htmlFor="settings-smtp-port" className="block text-xs font-medium mb-1 text-white">
+                Port
+              </label>
               <input
+                id="settings-smtp-port"
                 type="number"
+                autoComplete="off"
                 value={smtpPort}
                 onChange={(e) => setSmtpPort(e.target.value)}
                 placeholder="587"
@@ -471,8 +488,12 @@ export function SettingsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium mb-1 text-white">SMTP Username</label>
+              <label htmlFor="settings-smtp-user" className="block text-xs font-medium mb-1 text-white">
+                SMTP Username
+              </label>
               <input
+                id="settings-smtp-user"
+                autoComplete="username"
                 value={smtpUser}
                 onChange={(e) => setSmtpUser(e.target.value)}
                 placeholder="you@gmail.com"
@@ -480,11 +501,12 @@ export function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1 text-white">
+              <label htmlFor="settings-smtp-pass" className="block text-xs font-medium mb-1 text-white">
                 App Password / SMTP Password
               </label>
               <div className="relative">
                 <input
+                  id="settings-smtp-pass"
                   ref={smtpPassRef}
                   type={showSmtpPass ? 'text' : 'password'}
                   autoComplete="new-password"
@@ -528,8 +550,12 @@ export function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium mb-1 text-white">From Address (optional)</label>
+            <label htmlFor="settings-smtp-from" className="block text-xs font-medium mb-1 text-white">
+              From Address (optional)
+            </label>
             <input
+              id="settings-smtp-from"
+              autoComplete="off"
               value={smtpFrom}
               onChange={(e) => setSmtpFrom(e.target.value)}
               placeholder="JobPilot AI <you@gmail.com>"

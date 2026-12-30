@@ -1222,6 +1222,7 @@ export function JobPilotSpatialDeck({
 
             {isEditingLetter ? (
               <textarea
+                aria-label="Cover letter editor"
                 rows={6}
                 data-testid="cover-letter-editor"
                 value={letterDraft}

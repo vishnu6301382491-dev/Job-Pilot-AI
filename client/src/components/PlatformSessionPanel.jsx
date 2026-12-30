@@ -410,8 +410,11 @@ export function PlatformSessionPanel({ onConnectedChange }) {
         </p>
         <form onSubmit={handleImportSubmit} className="mt-4 space-y-3">
           <div>
-            <label className="block text-[11px] font-medium mb-1 text-white">Upload Session JSON File (Optional)</label>
+            <label htmlFor="session-json-file" className="block text-[11px] font-medium mb-1 text-white">
+              Upload Session JSON File (Optional)
+            </label>
             <input
+              id="session-json-file"
               type="file"
               accept=".json"
               onChange={async (e) => {
@@ -423,12 +426,14 @@ export function PlatformSessionPanel({ onConnectedChange }) {
             />
           </div>
           <input
+            aria-label="Account label"
             placeholder="Account Label (e.g. Personal LinkedIn)"
             value={accountLabel}
             onChange={(e) => setAccountLabel(e.target.value)}
             className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-xs text-white placeholder:text-[#CBD5D1]"
           />
           <input
+            aria-label="Custom portal base URL"
             placeholder="Custom Portal Base URL (Optional — leave blank for real LinkedIn/Naukri)"
             value={portalBaseUrl}
             onChange={(e) => setPortalBaseUrl(e.target.value)}
@@ -436,6 +441,7 @@ export function PlatformSessionPanel({ onConnectedChange }) {
           />
           <textarea
             required
+            aria-label="Session JSON or cookie string"
             rows={6}
             placeholder='{"cookies":[{"name":"li_at","value":"...","domain":".linkedin.com","path":"/"}],"origins":[]}  OR  li_at=AQED...'
             value={sessionJson}

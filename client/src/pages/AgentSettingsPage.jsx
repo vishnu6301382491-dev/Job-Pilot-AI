@@ -145,8 +145,11 @@ export function AgentSettingsPage() {
 
       <div className="glass-card rounded-3xl p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs font-medium mb-1">Minimum Match Percentage (%)</label>
+          <label htmlFor="agent-min-match" className="block text-xs font-medium mb-1">
+            Minimum Match Percentage (%)
+          </label>
           <input
+            id="agent-min-match"
             type="number"
             min={0}
             max={100}
@@ -156,8 +159,11 @@ export function AgentSettingsPage() {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Max Applications Per Day</label>
+          <label htmlFor="agent-max-day" className="block text-xs font-medium mb-1">
+            Max Applications Per Day
+          </label>
           <input
+            id="agent-max-day"
             type="number"
             min={1}
             max={100}
@@ -167,8 +173,11 @@ export function AgentSettingsPage() {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Max Applications Per Hour</label>
+          <label htmlFor="agent-max-hour" className="block text-xs font-medium mb-1">
+            Max Applications Per Hour
+          </label>
           <input
+            id="agent-max-hour"
             type="number"
             min={1}
             max={50}
@@ -178,8 +187,11 @@ export function AgentSettingsPage() {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Max Applications Per Company</label>
+          <label htmlFor="agent-max-company" className="block text-xs font-medium mb-1">
+            Max Applications Per Company
+          </label>
           <input
+            id="agent-max-company"
             type="number"
             min={1}
             max={20}
@@ -189,8 +201,11 @@ export function AgentSettingsPage() {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Minimum Salary</label>
+          <label htmlFor="agent-min-salary" className="block text-xs font-medium mb-1">
+            Minimum Salary
+          </label>
           <input
+            id="agent-min-salary"
             type="number"
             min={0}
             value={form.minSalary}
@@ -199,8 +214,11 @@ export function AgentSettingsPage() {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Experience Level</label>
+          <label htmlFor="agent-exp-level" className="block text-xs font-medium mb-1">
+            Experience Level
+          </label>
           <select
+            id="agent-exp-level"
             value={form.experienceLevel}
             onChange={(e) => setForm({ ...form, experienceLevel: e.target.value })}
             className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
@@ -213,8 +231,11 @@ export function AgentSettingsPage() {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Job Freshness Filter (Search Window)</label>
+          <label htmlFor="agent-freshness" className="block text-xs font-medium mb-1">
+            Job Freshness Filter (Search Window)
+          </label>
           <select
+            id="agent-freshness"
             value={form.postedWithinHours}
             onChange={(e) => setForm({ ...form, postedWithinHours: Number(e.target.value) })}
             className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
@@ -234,8 +255,11 @@ export function AgentSettingsPage() {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Resume Preference</label>
+          <label htmlFor="agent-resume-pref" className="block text-xs font-medium mb-1">
+            Resume Preference
+          </label>
           <select
+            id="agent-resume-pref"
             value={form.resumePreference}
             onChange={(e) => setForm({ ...form, resumePreference: e.target.value })}
             className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
@@ -255,24 +279,33 @@ export function AgentSettingsPage() {
 
       <div className="glass-card rounded-3xl p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-medium mb-1">Preferred Job Roles (CSV)</label>
+          <label htmlFor="agent-roles" className="block text-xs font-medium mb-1">
+            Preferred Job Roles (CSV)
+          </label>
           <input
+            id="agent-roles"
             value={form.preferredJobRoles}
             onChange={(e) => setForm({ ...form, preferredJobRoles: e.target.value })}
             className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Preferred Locations (CSV)</label>
+          <label htmlFor="agent-locations" className="block text-xs font-medium mb-1">
+            Preferred Locations (CSV)
+          </label>
           <input
+            id="agent-locations"
             value={form.preferredLocations}
             onChange={(e) => setForm({ ...form, preferredLocations: e.target.value })}
             className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Search Keywords (CSV)</label>
+          <label htmlFor="agent-keywords" className="block text-xs font-medium mb-1">
+            Search Keywords (CSV)
+          </label>
           <input
+            id="agent-keywords"
             value={form.keywords}
             onChange={(e) => setForm({ ...form, keywords: e.target.value })}
             placeholder="Java, Spring Boot, React"
@@ -280,8 +313,11 @@ export function AgentSettingsPage() {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Excluded Companies (CSV)</label>
+          <label htmlFor="agent-excluded-companies" className="block text-xs font-medium mb-1">
+            Excluded Companies (CSV)
+          </label>
           <input
+            id="agent-excluded-companies"
             value={form.excludedCompanies}
             onChange={(e) => setForm({ ...form, excludedCompanies: e.target.value })}
             placeholder="Company A, Company B"
@@ -289,8 +325,11 @@ export function AgentSettingsPage() {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Excluded Industries (CSV)</label>
+          <label htmlFor="agent-excluded-industries" className="block text-xs font-medium mb-1">
+            Excluded Industries (CSV)
+          </label>
           <input
+            id="agent-excluded-industries"
             value={form.excludedIndustries}
             onChange={(e) => setForm({ ...form, excludedIndustries: e.target.value })}
             className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"

@@ -125,8 +125,11 @@ export function ResumesPage() {
         {error && <div className="rounded-xl bg-rose-500/15 border border-rose-400/35 p-3 text-xs text-rose-100">{error}</div>}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
           <div>
-            <label className="block text-xs font-medium mb-1 text-white">Resume Title (Optional)</label>
+            <label htmlFor="resume-upload-title" className="block text-xs font-medium mb-1 text-white">
+              Resume Title (Optional)
+            </label>
             <input
+              id="resume-upload-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Java Full Stack Resume v2"
@@ -134,8 +137,11 @@ export function ResumesPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1 text-white">Resume File (Max 5MB)</label>
+            <label htmlFor="resume-upload-file" className="block text-xs font-medium mb-1 text-white">
+              Resume File (Max 5MB)
+            </label>
             <input
+              id="resume-upload-file"
               ref={fileInputRef}
               type="file"
               accept=".pdf,.docx,.txt"

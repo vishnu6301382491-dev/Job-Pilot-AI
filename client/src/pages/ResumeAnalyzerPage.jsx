@@ -88,6 +88,7 @@ export function ResumeAnalyzerPage() {
           </p>
         </div>
         <select
+          aria-label="Select resume to analyze"
           value={selectedId}
           onChange={(e) => {
             const found = resumes.find((r) => r._id === e.target.value);
@@ -116,32 +117,49 @@ export function ResumeAnalyzerPage() {
             <h2 className="font-semibold">Extracted & Editable Details</h2>
             <div className="grid grid-cols-1 gap-3">
               <div>
-                <label className="block text-xs font-medium mb-1">Full Name</label>
+                <label htmlFor="analyzer-full-name" className="block text-xs font-medium mb-1">
+                  Full Name
+                </label>
                 <input
+                  id="analyzer-full-name"
+                  autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Email</label>
+                <label htmlFor="analyzer-email" className="block text-xs font-medium mb-1">
+                  Email
+                </label>
                 <input
+                  id="analyzer-email"
+                  type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Phone</label>
+                <label htmlFor="analyzer-phone" className="block text-xs font-medium mb-1">
+                  Phone
+                </label>
                 <input
+                  id="analyzer-phone"
+                  type="tel"
+                  autoComplete="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="w-full rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Technical Skills (CSV)</label>
+                <label htmlFor="analyzer-skills" className="block text-xs font-medium mb-1">
+                  Technical Skills (CSV)
+                </label>
                 <textarea
+                  id="analyzer-skills"
                   rows={3}
                   value={skillsText}
                   onChange={(e) => setSkillsText(e.target.value)}
@@ -220,11 +238,12 @@ export function ResumeAnalyzerPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium mb-1">
+              <label htmlFor="analyzer-target-skills" className="block text-xs font-medium mb-1">
                 Benchmark Against Target Role Skills
               </label>
               <div className="flex gap-2">
                 <input
+                  id="analyzer-target-skills"
                   value={targetSkills}
                   onChange={(e) => setTargetSkills(e.target.value)}
                   className="flex-1 rounded-xl border border-white/25 bg-black/35 px-3 py-2 text-sm text-white placeholder:text-[#CBD5D1]"

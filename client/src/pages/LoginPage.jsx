@@ -49,9 +49,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="haven-shell haven-stage relative z-10 min-h-screen flex items-center justify-center px-4 py-12">
-      <div className="haven-stage-tilt haven-window w-full max-w-md rounded-3xl sm:rounded-[2.4rem] p-7 sm:p-8">
-        <Link to="/" className="flex items-center gap-2.5 mb-6">
+    <div className="haven-shell haven-stage relative z-10 min-h-screen flex items-center justify-center px-4 py-5">
+      <div className="haven-stage-tilt haven-window w-full max-w-md rounded-3xl sm:rounded-[2.4rem] p-5 sm:p-6">
+        <Link to="/" className="flex items-center gap-2.5 mb-4">
           <div
             className="flex h-9 w-9 items-center justify-center rounded-xl text-[#0B1F1A] shadow-md"
             style={{ background: 'var(--grad)' }}
@@ -69,22 +69,31 @@ export function LoginPage() {
           <div
             role="note"
             data-testid="login-static-notice"
-            className="mt-4 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-3 text-xs sm:text-sm text-amber-100 space-y-2.5"
+            className="mt-3.5 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-100 space-y-2"
           >
             <p className="font-semibold text-amber-200">Static GitHub Pages Preview</p>
             <p>
-              No backend server is connected here, so sign-in is disabled on this page (preventing
-              405 errors). Start the app locally (<code className="font-mono">npm run dev</code>) and
-              sign in below:
+              This hosted copy has no live backend server attached. For real login and auto-apply,
+              start <code className="font-mono">npm run dev</code> locally (or set{' '}
+              <code className="font-mono">VITE_API_URL</code> to a deployed backend).
             </p>
-            <a
-              href={LOCAL_LOGIN_URL}
-              data-testid="login-open-local-cta"
-              className="inline-flex w-full items-center justify-center rounded-full px-4 py-2 text-center text-xs sm:text-sm font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
-              style={{ background: 'var(--grad)' }}
-            >
-              Open Local Login (localhost:5173)
-            </a>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <a
+                href={LOCAL_LOGIN_URL}
+                data-testid="login-open-local-cta"
+                className="inline-flex w-full items-center justify-center rounded-full px-3.5 py-2 text-center text-xs font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
+                style={{ background: 'var(--grad)' }}
+              >
+                Open Local Login
+              </a>
+              <Link
+                to="/"
+                data-testid="login-explore-preview-cta"
+                className="inline-flex w-full items-center justify-center rounded-full border border-white/25 bg-black/35 hover:bg-black/45 px-3.5 py-2 text-center text-xs font-semibold text-white transition"
+              >
+                Explore Preview
+              </Link>
+            </div>
           </div>
         )}
 
@@ -94,7 +103,7 @@ export function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-4 space-y-3">
           <div>
             <label htmlFor="login-email" className="block text-sm font-medium mb-1 text-white">
               Email
@@ -143,7 +152,7 @@ export function LoginPage() {
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-[#E2E8E5]">
+        <div className="my-3.5 flex items-center gap-3 text-xs text-[#E2E8E5]">
           <div className="h-px flex-1 bg-white/20" />
           OR
           <div className="h-px flex-1 bg-white/20" />
@@ -164,7 +173,7 @@ export function LoginPage() {
               : 'Guest Demo Login (No API Key Needed)'}
         </button>
 
-        <p className="mt-6 text-center text-sm text-[#E2E8E5]">
+        <p className="mt-4 text-center text-sm text-[#E2E8E5]">
           New to JobPilot AI?{' '}
           <Link to="/register" className="font-semibold text-[#8ef0d6] hover:underline">
             Create Account

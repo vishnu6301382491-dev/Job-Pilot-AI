@@ -256,6 +256,7 @@ export function ApplicationPrepPage() {
 
         <div className="flex flex-wrap gap-3">
           <select
+            aria-label="Select job to prepare"
             value={selectedJobId}
             onChange={(e) => setSelectedJobId(e.target.value)}
             className="flex-1 min-w-64 rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white"
@@ -377,7 +378,9 @@ export function ApplicationPrepPage() {
             {answers.map((ans, idx) => (
               <div key={ans.fieldKey} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <label className="font-medium text-white">{ans.question}</label>
+                  <label htmlFor={`prep-answer-${ans.fieldKey}`} className="font-medium text-white">
+                    {ans.question}
+                  </label>
                   <span
                     className={
                       ans.requiresUserInput ? 'text-amber-200 font-semibold' : 'text-[#8ef0d6]'
@@ -387,6 +390,7 @@ export function ApplicationPrepPage() {
                   </span>
                 </div>
                 <input
+                  id={`prep-answer-${ans.fieldKey}`}
                   value={ans.answer}
                   onChange={(e) => {
                     const next = [...answers];
@@ -443,6 +447,7 @@ export function ApplicationPrepPage() {
           <div className="glass-card rounded-3xl p-6 space-y-3">
             <h2 className="font-semibold text-white">Tailored Cover Letter</h2>
             <textarea
+              aria-label="Tailored cover letter"
               rows={14}
               value={coverLetter}
               onChange={(e) => setCoverLetter(e.target.value)}
