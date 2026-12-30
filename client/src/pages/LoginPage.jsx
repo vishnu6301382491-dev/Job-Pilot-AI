@@ -49,19 +49,19 @@ export function LoginPage() {
   };
 
   return (
-    <div className="haven-shell haven-stage relative z-10 min-h-screen flex items-center justify-center px-4 py-5">
-      <div className="haven-stage-tilt haven-window w-full max-w-md rounded-3xl sm:rounded-[2.4rem] p-5 sm:p-6">
-        <Link to="/" className="flex items-center gap-2.5 mb-4">
+    <div className="haven-shell haven-stage relative z-10 min-h-screen flex items-center justify-center px-4 py-4">
+      <div className="haven-stage-tilt haven-window w-full max-w-md rounded-3xl sm:rounded-[2.4rem] p-5 sm:px-6 sm:py-5">
+        <Link to="/" className="flex items-center gap-2.5 mb-3">
           <div
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#0B1F1A] shadow-md"
+            className="flex h-8 w-8 items-center justify-center rounded-xl text-[#0B1F1A] shadow-md"
             style={{ background: 'var(--grad)' }}
           >
-            <Bot className="h-5 w-5" />
+            <Bot className="h-4 w-4" />
           </div>
-          <span className="font-bold text-lg text-white">JobPilot AI</span>
+          <span className="font-bold text-base text-white">JobPilot AI</span>
         </Link>
-        <h1 className="text-2xl font-bold tracking-tight text-white">Welcome Back</h1>
-        <p className="mt-1 text-sm text-[#E2E8E5]">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">Welcome Back</h1>
+        <p className="mt-0.5 text-xs sm:text-sm text-[#E2E8E5]">
           Sign in to monitor your autonomous AI job agent.
         </p>
 
@@ -69,7 +69,7 @@ export function LoginPage() {
           <div
             role="note"
             data-testid="login-static-notice"
-            className="mt-3.5 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-100 space-y-2"
+            className="mt-3 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-100 space-y-2"
           >
             <p className="font-semibold text-amber-200">Static GitHub Pages Preview</p>
             <p>
@@ -103,9 +103,9 @@ export function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-4 space-y-3">
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-3 space-y-2.5">
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium mb-1 text-white">
+            <label htmlFor="login-email" className="block text-xs sm:text-sm font-medium mb-1 text-white">
               Email
             </label>
             <input
@@ -116,12 +116,12 @@ export function LoginPage() {
               disabled={staticPreview}
               {...register('email', { required: true })}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
+              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
             />
           </div>
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label htmlFor="login-password" className="block text-sm font-medium text-white">
+              <label htmlFor="login-password" className="block text-xs sm:text-sm font-medium text-white">
                 Password
               </label>
               <Link
@@ -139,20 +139,20 @@ export function LoginPage() {
               disabled={staticPreview}
               {...register('password', { required: true })}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
+              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
             />
           </div>
           <button
             type="submit"
             disabled={isSubmitting || staticPreview}
-            className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md transition disabled:opacity-50 hover:scale-[1.01]"
+            className="w-full rounded-full py-2 text-sm font-bold text-[#0B1F1A] shadow-md transition disabled:opacity-50 hover:scale-[1.01]"
             style={{ background: 'var(--grad)' }}
           >
             {staticPreview ? 'Sign In Available Locally' : isSubmitting ? 'Signing In...' : 'Sign In'}
           </button>
         </form>
 
-        <div className="my-3.5 flex items-center gap-3 text-xs text-[#E2E8E5]">
+        <div className="my-2.5 flex items-center gap-3 text-xs text-[#E2E8E5]">
           <div className="h-px flex-1 bg-white/20" />
           OR
           <div className="h-px flex-1 bg-white/20" />
@@ -163,7 +163,7 @@ export function LoginPage() {
           onClick={handleDemoLogin}
           disabled={demoLoading || staticPreview}
           data-testid="guest-demo-login-btn"
-          className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#8ef0d6]/35 bg-[#8ef0d6]/12 hover:bg-[#8ef0d6]/20 py-2.5 text-sm font-semibold text-[#e3fbb0] transition disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#8ef0d6]/35 bg-[#8ef0d6]/12 hover:bg-[#8ef0d6]/20 py-2 text-xs sm:text-sm font-semibold text-[#e3fbb0] transition disabled:opacity-50"
         >
           <PlayCircle className="h-4 w-4" />
           {staticPreview
@@ -173,7 +173,7 @@ export function LoginPage() {
               : 'Guest Demo Login (No API Key Needed)'}
         </button>
 
-        <p className="mt-4 text-center text-sm text-[#E2E8E5]">
+        <p className="mt-3 text-center text-xs sm:text-sm text-[#E2E8E5]">
           New to JobPilot AI?{' '}
           <Link to="/register" className="font-semibold text-[#8ef0d6] hover:underline">
             Create Account
