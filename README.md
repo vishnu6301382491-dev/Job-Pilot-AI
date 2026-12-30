@@ -125,6 +125,6 @@ npm run reset-demo
 
 GitHub Pages (`https://vishnu6301382491-dev.github.io/Job-Pilot-AI/`) serves static files only, so sign-in and auto-apply are automatically paused there until a live Express + MongoDB backend is configured:
 
-1. Deploy `server/` and `worker/` to a Node host (e.g., Render, Railway, or Fly.io) with MongoDB Atlas (`MONGODB_URI`), unique production `JWT_SECRET` and `TOKEN_ENCRYPTION_KEY`, and `CLIENT_URL=https://vishnu6301382491-dev.github.io` (comma-separated origins are supported).
-2. In your GitHub repo **Settings → Secrets and variables → Actions → Variables**, add `VITE_API_URL=https://<your-api-domain>/api`.
-3. Re-run the **Deploy Frontend to GitHub Pages** workflow. Live sign-in, registration, and guest demo login will activate automatically.
+1. Deploy `server/` using the included [render.yaml](render.yaml) Blueprint (or Railway / Fly.io) with MongoDB Atlas (`MONGODB_URI`), `CLIENT_URL=https://vishnu6301382491-dev.github.io` (comma-separated origins supported; trailing slashes are normalized automatically), and `API_BASE_URL=https://<your-api-domain>`.
+2. In your GitHub repo **Settings → Secrets and variables → Actions → Variables**, add `VITE_API_URL=https://<your-api-domain>` (**without** a trailing `/api` — though trailing `/api` or `/` is also normalized safely by `normalizeApiOrigin()`).
+3. Re-run the **Deploy Frontend to GitHub Pages** workflow. Live sign-in, registration, and guest demo login will activate automatically. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for full details and local-to-Atlas data migration.

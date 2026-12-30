@@ -52,11 +52,42 @@ const resetSchema = z.object({
   newPassword: z.string().min(6).max(128),
 });
 
+function getOriginOrEmpty(urlStr) {
+  try {
+    return new URL(String(urlStr || '').trim()).origin;
+  } catch {
+    return '';
+  }
+}
+
+export function getAuthCookieOptions(envSource = env) {
+  const isProd = envSource.NODE_ENV === 'production';
+  const apiOrigin = getOriginOrEmpty(envSource.API_BASE_URL);
+  const clientOrigins = String(envSource.CLIENT_URL || '')
+    .split(',')
+    .map((o) => getOriginOrEmpty(o))
+    .filter(Boolean);
+  const isCrossOriginProd =
+    isProd && apiOrigin && clientOrigins.some((origin) => origin !== apiOrigin);
+
+  const explicitSameSite = String(envSource.COOKIE_SAME_SITE || '').trim().toLowerCase();
+  const sameSite = ['lax', 'none', 'strict'].includes(explicitSameSite)
+    ? explicitSameSite
+    : isCrossOriginProd
+      ? 'none'
+      : 'lax';
+  const secure = isProd || sameSite === 'none';
+
+  return {
+    httpOnly: true,
+    sameSite,
+    secure,
+  };
+}
+
 function setAuthCookie(res, token) {
   res.cookie('jobpilot_token', token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    ...getAuthCookieOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
@@ -243,7 +274,7 @@ router.post('/logout', async (req, res) => {
       // Clear cookie even if token was malformed or expired
     }
   }
-  res.clearCookie('jobpilot_token');
+  res.clearCookie('jobpilot_token', getAuthCookieOptions());
   res.json({ message: 'Logged out successfully' });
 });
 
@@ -439,7 +470,7 @@ router.delete('/account', requireAuth, async (req, res, next) => {
       DemoSession.deleteMany({ userId }),
       User.deleteOne({ _id: userId }),
     ]);
-    res.clearCookie('jobpilot_token');
+    res.clearCookie('jobpilot_token', getAuthCookieOptions());
     res.json({ message: 'Account and all associated candidate data permanently deleted.' });
   } catch (err) {
     next(err);

@@ -8,12 +8,14 @@ async function startServer() {
   await connectDB();
   logger.info('Connected to MongoDB');
 
-  const server = app.listen(env.PORT, () => {
-    logger.info(`JobPilot AI API server running on http://localhost:${env.PORT}`);
-    const warmTimer = setTimeout(() => {
-      warmSharedBrowser().catch(() => {});
-    }, 500);
-    warmTimer.unref?.();
+  const server = app.listen(env.PORT, '0.0.0.0', () => {
+    logger.info(`JobPilot AI API server running on http://0.0.0.0:${env.PORT}`);
+    if (env.WARM_BROWSER_ON_START) {
+      const warmTimer = setTimeout(() => {
+        warmSharedBrowser().catch(() => {});
+      }, 500);
+      warmTimer.unref?.();
+    }
   });
 
   const shutdown = async (signal) => {

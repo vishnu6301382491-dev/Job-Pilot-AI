@@ -11,6 +11,9 @@ import {
 } from '../../server/utils/urlValidator.js';
 import { verifyResumeMagicBytes } from '../../server/middleware/upload.js';
 import { safeExternalHref, deriveJobFromUrl } from '../../client/src/utils/urlUtils.js';
+import { normalizeApiOrigin } from '../../client/src/utils/envUtils.js';
+import { parseAllowedOrigins } from '../../server/app.js';
+import { getAuthCookieOptions } from '../../server/routes/authRoutes.js';
 import { Integration } from '../../server/models/Integration.js';
 import { fetchLinkedInAlertsFromGmail } from '../../server/services/job-sources/gmailOAuthService.js';
 import { encryptSecret, decryptSecret } from '../../server/utils/crypto.js';
@@ -469,5 +472,49 @@ describe('Step 2 Security & Validation Unit Tests', () => {
       createSpy.mockRestore();
       await teardownTestDb();
     }
+  });
+
+  it('normalizes VITE_API_URL origins, strips trailing slashes in CORS origins, and sets cross-origin auth cookie options', () => {
+    expect(normalizeApiOrigin('')).toBe('');
+    expect(normalizeApiOrigin('  https://api.example.com/  ')).toBe('https://api.example.com');
+    expect(normalizeApiOrigin('https://api.example.com/api')).toBe('https://api.example.com');
+    expect(normalizeApiOrigin('https://api.example.com/api///')).toBe('https://api.example.com');
+
+    const origins = parseAllowedOrigins(
+      'https://vishnu6301382491-dev.github.io/Job-Pilot-AI/, https://app.example.com/'
+    );
+    expect(origins).toContain('https://vishnu6301382491-dev.github.io');
+    expect(origins).toContain('https://app.example.com');
+    expect(origins).toContain('http://localhost:5173');
+
+    // Cross-origin production HTTPS uses SameSite=None; Secure
+    expect(
+      getAuthCookieOptions({
+        NODE_ENV: 'production',
+        API_BASE_URL: 'https://jobpilot-api.onrender.com',
+        CLIENT_URL: 'https://vishnu6301382491-dev.github.io',
+        COOKIE_SAME_SITE: '',
+      })
+    ).toEqual({ httpOnly: true, sameSite: 'none', secure: true });
+
+    // Local development uses SameSite=Lax; secure=false
+    expect(
+      getAuthCookieOptions({
+        NODE_ENV: 'development',
+        API_BASE_URL: 'http://localhost:5001',
+        CLIENT_URL: 'http://localhost:5173',
+        COOKIE_SAME_SITE: '',
+      })
+    ).toEqual({ httpOnly: true, sameSite: 'lax', secure: false });
+
+    // Explicit override respected
+    expect(
+      getAuthCookieOptions({
+        NODE_ENV: 'production',
+        API_BASE_URL: 'https://jobpilot-api.onrender.com',
+        CLIENT_URL: 'https://vishnu6301382491-dev.github.io',
+        COOKIE_SAME_SITE: 'strict',
+      })
+    ).toEqual({ httpOnly: true, sameSite: 'strict', secure: true });
   });
 });

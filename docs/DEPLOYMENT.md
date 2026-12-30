@@ -54,12 +54,26 @@ JobPilot AI consists of four independent runtime components:
 - **Start Command**: `npm run start:worker`
 - **Environment Variables**: Same `MONGODB_URI`, `TOKEN_ENCRYPTION_KEY`, `AI_PROVIDER`, `AI_API_KEY`, `GOOGLE_*`, `APPLICATION_WORKER_ENABLED=true`, `WORKER_POLL_INTERVAL_MS=3000`.
 
-### 4. Frontend (`client/`) on Vercel
+### 4. Frontend (`client/`) on GitHub Pages (Recommended for this Repo)
+1. Deploy `jobpilot-ai-api` on Render using the included `render.yaml` Blueprint (or Railway / Fly.io) and copy its public HTTPS URL (for example, `https://jobpilot-ai-api.onrender.com`).
+2. Confirm `https://<your-api-domain>/api/health` returns `{"status":"ok",...}`.
+3. On Render, set:
+   - `CLIENT_URL=https://vishnu6301382491-dev.github.io` (trailing slashes stripped automatically; comma-separated origins supported)
+   - `API_BASE_URL=https://<your-api-domain>`
+   - `MONGODB_URI=<your-atlas-connection-string>`
+   - `WARM_BROWSER_ON_START=false` (already set in `render.yaml` to avoid OOM on 512 MB API hosts)
+   - Note: cross-origin production cookies automatically switch to `SameSite=None; Secure` (override with `COOKIE_SAME_SITE=lax|none|strict` if needed).
+4. In GitHub **Repo Settings → Secrets and variables → Actions → Variables**, add:
+   - `VITE_API_URL=https://<your-api-domain>` (**no trailing `/api`**; `normalizeApiOrigin()` also strips accidental trailing `/` or `/api`).
+5. Re-run the **Deploy Frontend to GitHub Pages** workflow. Opening `/Job-Pilot-AI/login` will automatically activate real **Sign In**, **Create Account**, **Forgot Password**, and **Guest Demo Login**.
+6. **Optional local-to-Atlas data migration**: Existing local accounts live in `mongodb://127.0.0.1:27017/jobpilot_ai`. To move them to Atlas, run `mongodump --uri="mongodb://127.0.0.1:27017/jobpilot_ai"` and `mongorestore --uri="<atlas-uri>" dump/jobpilot_ai`.
+
+### 5. Frontend (`client/`) on Vercel (Alternative)
 - **Root Directory**: `client`
 - **Build Command**: `npm run build`
 - **Output Directory**: `dist`
 - **Environment Variable**:
-  - `VITE_API_URL=https://your-render-api.onrender.com`
+  - `VITE_API_URL=https://your-render-api.onrender.com` (no trailing `/api`)
 
 ---
 

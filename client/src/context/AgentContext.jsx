@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { api } from '../services/api.js';
+import { getApiOrigin } from '../utils/envUtils.js';
 import { useAuth } from './AuthContext.jsx';
 import {
   MAX_LIVE_TOASTS,
@@ -75,7 +76,7 @@ export function AgentProvider({ children }) {
         const { data } = await api.post('/notifications/stream-token', {}, { signal: ac.signal });
         if (cancelled || !data?.ticket) return;
 
-        const base = import.meta.env.VITE_API_URL || '';
+        const base = getApiOrigin();
         es = new EventSource(
           `${base}/api/notifications/stream?ticket=${encodeURIComponent(data.ticket)}`
         );

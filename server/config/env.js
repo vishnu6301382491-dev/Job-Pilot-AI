@@ -64,6 +64,17 @@ export const env = {
   WORKER_POLL_INTERVAL_MS: Number(process.env.WORKER_POLL_INTERVAL_MS || 2500),
   WORKER_MAX_CONCURRENCY: Number(process.env.WORKER_MAX_CONCURRENCY || 2),
   PLAYWRIGHT_HEADLESS: process.env.PLAYWRIGHT_HEADLESS !== 'false',
+  WARM_BROWSER_ON_START:
+    process.env.WARM_BROWSER_ON_START === 'true'
+      ? true
+      : process.env.WARM_BROWSER_ON_START === 'false'
+        ? false
+        : process.env.NODE_ENV !== 'production',
+  COOKIE_SAME_SITE: ['lax', 'none', 'strict'].includes(
+    String(process.env.COOKIE_SAME_SITE || '').trim().toLowerCase()
+  )
+    ? String(process.env.COOKIE_SAME_SITE).trim().toLowerCase()
+    : '',
   AUTOMATION_MIN_DELAY_MS: Number(process.env.AUTOMATION_MIN_DELAY_MS || 1200),
   AUTOMATION_MAX_DELAY_MS: Number(process.env.AUTOMATION_MAX_DELAY_MS || 3500),
   AUTOMATION_MAX_PER_HOUR: Number(process.env.AUTOMATION_MAX_PER_HOUR || 10),

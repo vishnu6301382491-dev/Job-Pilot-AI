@@ -1,4 +1,4 @@
-import{j as e,V as N,_ as S,P as E,a9 as C,a0 as A}from"./motion-icons-3p8Rn-CS.js";import{a as o}from"./react-vendor-DzWwTmuh.js";import{S as k,a as d,g as c}from"./index-E3Qro_BV.js";import{P}from"./PlatformSessionPanel-CyIh1roL.js";function R(){const[h,b]=o.useState([]),[g,y]=o.useState(!1),[n,m]=o.useState({subject:"New jobs similar to Junior Java Developer",body:`Job Title: Junior Java Developer
+import{j as e,V as N,_ as S,P as E,a9 as C,a0 as A}from"./motion-icons-3p8Rn-CS.js";import{a as o}from"./react-vendor-DzWwTmuh.js";import{S as k,a as d,g as c}from"./index-CKVRlYQy.js";import{P}from"./PlatformSessionPanel-DNg2xn82.js";function R(){const[h,b]=o.useState([]),[g,y]=o.useState(!1),[n,m]=o.useState({subject:"New jobs similar to Junior Java Developer",body:`Job Title: Junior Java Developer
 Company: CloudBridge Tech
 Location: Hyderabad
 URL: https://www.linkedin.com/jobs/view/3988123456
