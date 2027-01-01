@@ -4,13 +4,16 @@ import { useForm } from 'react-hook-form';
 import { Bot } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getApiErrorMessage } from '../services/api.js';
-import { LOCAL_REGISTER_URL, isStaticPreviewHost } from '../utils/envUtils.js';
+import { getSavedCustomApiOrigin, isStaticPreviewHost } from '../utils/envUtils.js';
+import { BackendConfigControl } from '../components/BackendConfigControl.jsx';
 
 export function RegisterPage() {
   const { register: registerUser } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState('');
+  const [showServerConfig, setShowServerConfig] = useState(false);
   const staticPreview = isStaticPreviewHost();
+  const hasSavedCustomApi = Boolean(getSavedCustomApiOrigin());
   const {
     register,
     handleSubmit,
@@ -20,6 +23,8 @@ export function RegisterPage() {
   const onSubmit = async (values) => {
     setError('');
     if (staticPreview) {
+      setError('No backend API URL is connected to this site yet. Add your deployed backend URL below to create an account.');
+      setShowServerConfig(true);
       return;
     }
     try {
@@ -31,61 +36,34 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="haven-shell haven-stage relative z-10 min-h-screen flex items-center justify-center px-4 py-4">
-      <div className="haven-stage-tilt haven-window w-full max-w-md rounded-3xl sm:rounded-[2.4rem] p-5 sm:px-6 sm:py-5">
-        <Link to="/" className="flex items-center gap-2.5 mb-3">
+    <div className="haven-shell haven-stage relative z-10 min-h-screen flex items-center justify-center px-4 py-6">
+      <div className="haven-stage-tilt haven-window w-full max-w-md rounded-3xl sm:rounded-[2.4rem] p-6 sm:p-8">
+        <Link to="/" className="flex items-center gap-2.5 mb-5">
           <div
-            className="flex h-8 w-8 items-center justify-center rounded-xl text-[#0B1F1A] shadow-md"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#0B1F1A] shadow-md"
             style={{ background: 'var(--grad)' }}
           >
-            <Bot className="h-4 w-4" />
+            <Bot className="h-5 w-5" />
           </div>
-          <span className="font-bold text-base text-white">JobPilot AI</span>
+          <span className="font-bold text-lg text-white">JobPilot AI</span>
         </Link>
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">Create Candidate Account</h1>
-        <p className="mt-0.5 text-xs sm:text-sm text-[#E2E8E5]">
+        <h1 className="text-2xl font-bold tracking-tight text-white">Create Candidate Account</h1>
+        <p className="mt-1 text-sm text-[#E2E8E5]">
           Configure your profile once and let your autonomous agent work for you.
         </p>
 
-        {staticPreview && (
+        {error && (
           <div
-            role="note"
-            data-testid="register-static-notice"
-            className="mt-3 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-100 space-y-2"
+            role="alert"
+            className="mt-4 rounded-xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-xs sm:text-sm text-rose-100"
           >
-            <p className="font-semibold text-amber-200">Static GitHub Pages Preview</p>
-            <p>
-              This hosted copy has no live backend server attached. Run{' '}
-              <code className="font-mono">npm run dev</code> locally (or configure{' '}
-              <code className="font-mono">VITE_API_URL</code>) to create accounts.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <a
-                href={LOCAL_REGISTER_URL}
-                className="inline-flex w-full items-center justify-center rounded-full px-3.5 py-2 text-center text-xs font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
-                style={{ background: 'var(--grad)' }}
-              >
-                Open Local Sign Up
-              </a>
-              <Link
-                to="/"
-                className="inline-flex w-full items-center justify-center rounded-full border border-white/25 bg-black/35 hover:bg-black/45 px-3.5 py-2 text-center text-xs font-semibold text-white transition"
-              >
-                Explore Preview
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {error && !staticPreview && (
-          <div className="mt-4 rounded-xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-sm text-rose-100">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-3 space-y-2.5">
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-3.5">
           <div>
-            <label htmlFor="register-name" className="block text-xs sm:text-sm font-medium mb-1 text-white">
+            <label htmlFor="register-name" className="block text-sm font-medium mb-1 text-white">
               Full Name
             </label>
             <input
@@ -93,14 +71,13 @@ export function RegisterPage() {
               type="text"
               autoComplete="name"
               required
-              disabled={staticPreview}
               {...register('name', { required: true, minLength: 2 })}
               placeholder="Aarav Sharma"
-              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
+              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0]"
             />
           </div>
           <div>
-            <label htmlFor="register-email" className="block text-xs sm:text-sm font-medium mb-1 text-white">
+            <label htmlFor="register-email" className="block text-sm font-medium mb-1 text-white">
               Email
             </label>
             <input
@@ -108,14 +85,13 @@ export function RegisterPage() {
               type="email"
               autoComplete="email"
               required
-              disabled={staticPreview}
               {...register('email', { required: true })}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
+              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0]"
             />
           </div>
           <div>
-            <label htmlFor="register-password" className="block text-xs sm:text-sm font-medium mb-1 text-white">
+            <label htmlFor="register-password" className="block text-sm font-medium mb-1 text-white">
               Password
             </label>
             <input
@@ -123,33 +99,35 @@ export function RegisterPage() {
               type="password"
               autoComplete="new-password"
               required
-              disabled={staticPreview}
               minLength={6}
               {...register('password', { required: true, minLength: 6 })}
               placeholder="At least 6 characters"
-              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0] disabled:opacity-60"
+              className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] focus:outline-none focus:ring-2 focus:ring-[#7ee8d0]"
             />
           </div>
           <button
             type="submit"
-            disabled={isSubmitting || staticPreview}
-            className="w-full rounded-full py-2 text-sm font-bold text-[#0B1F1A] shadow-md transition disabled:opacity-50 hover:scale-[1.01]"
+            disabled={isSubmitting}
+            className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md transition disabled:opacity-50 hover:scale-[1.01]"
             style={{ background: 'var(--grad)' }}
           >
-            {staticPreview
-              ? 'Registration Available Locally'
-              : isSubmitting
-                ? 'Creating Account...'
-                : 'Create Account'}
+            {isSubmitting ? 'Creating Account...' : 'Create Account'}
           </button>
         </form>
 
-        <p className="mt-3 text-center text-xs sm:text-sm text-[#E2E8E5]">
+        <p className="mt-5 text-center text-sm text-[#E2E8E5]">
           Already have an account?{' '}
           <Link to="/login" className="font-semibold text-[#8ef0d6] hover:underline">
             Sign In
           </Link>
         </p>
+
+        {(staticPreview || hasSavedCustomApi) && (
+          <BackendConfigControl
+            forceOpen={showServerConfig}
+            onClose={() => setShowServerConfig(false)}
+          />
+        )}
       </div>
     </div>
   );

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, getApiErrorMessage } from '../services/api.js';
-import { LOCAL_FORGOT_PASSWORD_URL, isStaticPreviewHost } from '../utils/envUtils.js';
+import { getSavedCustomApiOrigin, isStaticPreviewHost } from '../utils/envUtils.js';
+import { BackendConfigControl } from '../components/BackendConfigControl.jsx';
 import { Bot } from 'lucide-react';
 
 export function ForgotPasswordPage() {
@@ -14,7 +15,9 @@ export function ForgotPasswordPage() {
   const [message, setMessage] = useState('');
   const [devToken, setDevToken] = useState('');
   const [error, setError] = useState('');
+  const [showServerConfig, setShowServerConfig] = useState(false);
   const staticPreview = isStaticPreviewHost();
+  const hasSavedCustomApi = Boolean(getSavedCustomApiOrigin());
 
   useEffect(() => {
     if (urlToken) {
@@ -27,6 +30,8 @@ export function ForgotPasswordPage() {
     e.preventDefault();
     setError('');
     if (staticPreview) {
+      setError('No backend API URL is connected to this site yet. Add your deployed backend URL below to reset your password.');
+      setShowServerConfig(true);
       return;
     }
     try {
@@ -46,6 +51,8 @@ export function ForgotPasswordPage() {
     e.preventDefault();
     setError('');
     if (staticPreview) {
+      setError('No backend API URL is connected to this site yet. Add your deployed backend URL below to reset your password.');
+      setShowServerConfig(true);
       return;
     }
     try {
@@ -71,38 +78,11 @@ export function ForgotPasswordPage() {
         </Link>
         <h1 className="text-2xl font-bold tracking-tight text-white">Reset Password</h1>
 
-        {staticPreview && (
+        {error && (
           <div
-            role="note"
-            data-testid="forgot-static-notice"
-            className="mt-3.5 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-100 space-y-2"
+            role="alert"
+            className="mt-4 rounded-xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-xs sm:text-sm text-rose-100"
           >
-            <p className="font-semibold text-amber-200">Static GitHub Pages Preview</p>
-            <p>
-              This hosted copy has no live backend server attached. Run{' '}
-              <code className="font-mono">npm run dev</code> locally (or configure{' '}
-              <code className="font-mono">VITE_API_URL</code>) to reset passwords.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <a
-                href={LOCAL_FORGOT_PASSWORD_URL}
-                className="inline-flex w-full items-center justify-center rounded-full px-3.5 py-2 text-center text-xs font-bold text-[#0B1F1A] shadow-md transition hover:scale-[1.01]"
-                style={{ background: 'var(--grad)' }}
-              >
-                Open Local Reset
-              </a>
-              <Link
-                to="/"
-                className="inline-flex w-full items-center justify-center rounded-full border border-white/25 bg-black/35 hover:bg-black/45 px-3.5 py-2 text-center text-xs font-semibold text-white transition"
-              >
-                Explore Preview
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {error && !staticPreview && (
-          <div className="mt-4 rounded-xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-sm text-rose-100">
             {error}
           </div>
         )}
@@ -123,20 +103,18 @@ export function ForgotPasswordPage() {
                 type="email"
                 autoComplete="email"
                 required
-                disabled={staticPreview}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] disabled:opacity-60"
+                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1]"
                 placeholder="you@example.com"
               />
             </div>
             <button
               type="submit"
-              disabled={staticPreview}
-              className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md disabled:opacity-50"
+              className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md"
               style={{ background: 'var(--grad)' }}
             >
-              {staticPreview ? 'Reset Available Locally' : 'Send Reset Instructions'}
+              Send Reset Instructions
             </button>
           </form>
         )}
@@ -157,10 +135,9 @@ export function ForgotPasswordPage() {
                 type="text"
                 autoComplete="one-time-code"
                 required
-                disabled={staticPreview}
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] disabled:opacity-60"
+                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1]"
               />
             </div>
             <div>
@@ -172,20 +149,18 @@ export function ForgotPasswordPage() {
                 type="password"
                 autoComplete="new-password"
                 required
-                disabled={staticPreview}
                 minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1] disabled:opacity-60"
+                className="w-full rounded-xl border border-white/25 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-[#CBD5D1]"
               />
             </div>
             <button
               type="submit"
-              disabled={staticPreview}
-              className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md disabled:opacity-50"
+              className="w-full rounded-full py-2.5 text-sm font-bold text-[#0B1F1A] shadow-md"
               style={{ background: 'var(--grad)' }}
             >
-              {staticPreview ? 'Reset Available Locally' : 'Reset Password'}
+              Reset Password
             </button>
           </form>
         )}
@@ -200,6 +175,20 @@ export function ForgotPasswordPage() {
               Return to Login
             </Link>
           </div>
+        )}
+
+        <p className="mt-5 text-center text-sm text-[#E2E8E5]">
+          Remember your password?{' '}
+          <Link to="/login" className="font-semibold text-[#8ef0d6] hover:underline">
+            Sign In
+          </Link>
+        </p>
+
+        {(staticPreview || hasSavedCustomApi) && (
+          <BackendConfigControl
+            forceOpen={showServerConfig}
+            onClose={() => setShowServerConfig(false)}
+          />
         )}
       </div>
     </div>

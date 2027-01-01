@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { LOCAL_LOGIN_URL, getApiOrigin, isStaticPreviewHost } from '../utils/envUtils.js';
+import { getApiOrigin, isStaticPreviewHost } from '../utils/envUtils.js';
 
 const API_URL = getApiOrigin();
 
@@ -46,7 +46,7 @@ export function getApiErrorMessage(err, fallback = 'Request failed') {
   }
   if (!data || typeof data === 'string') {
     if (isStaticPreviewHost() && (status === 404 || status === 405)) {
-      return `No backend server is connected on this GitHub Pages preview. Open ${LOCAL_LOGIN_URL} locally (with npm run dev running) or configure VITE_API_URL.`;
+      return 'Backend API is not connected yet. Configure your deployed HTTPS backend URL in Server Settings or set VITE_API_URL in GitHub Actions.';
     }
     if (status >= 500) {
       return 'Backend API server is temporarily unavailable or restarting. Please retry in a moment.';

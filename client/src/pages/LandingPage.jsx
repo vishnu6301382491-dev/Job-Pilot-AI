@@ -18,7 +18,7 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { HavenSpatialDeck } from '../components/HavenSpatialDeck.jsx';
-import { LOCAL_LOGIN_URL, isStaticPreviewHost } from '../utils/envUtils.js';
+import { isStaticPreviewHost } from '../utils/envUtils.js';
 
 const WORKFLOW_STEPS = [
   {
@@ -71,7 +71,7 @@ export function LandingPage() {
     setDemoError('');
     if (staticPreview) {
       setDemoError(
-        `Live Demo backend is not connected on this static preview. Start locally (npm run dev) and sign in at ${LOCAL_LOGIN_URL} — or use the interactive Spatial Job Tracker below.`
+        'Backend API URL is not deployed yet. Open Sign In to connect your backend server URL, or explore the interactive Spatial Job Tracker below.'
       );
       return;
     }
@@ -81,7 +81,7 @@ export function LandingPage() {
       navigate('/demo');
     } catch {
       setDemoError(
-        'Live Demo backend is not connected on this static preview. Run the full stack locally (npm run dev) or configure VITE_API_URL — you can still use the interactive Spatial Job Tracker below.'
+        'Could not reach the backend API. Open Sign In to connect a live server URL, or explore the interactive Spatial Job Tracker below.'
       );
     } finally {
       setDemoLoading(false);
@@ -200,12 +200,12 @@ export function LandingPage() {
               >
                 <p>{demoError}</p>
                 {staticPreview && (
-                  <a
-                    href={LOCAL_LOGIN_URL}
+                  <Link
+                    to="/login"
                     className="inline-flex items-center font-semibold underline text-[#e3fbb0] hover:text-white"
                   >
-                    Open Local Login ({LOCAL_LOGIN_URL})
-                  </a>
+                    Connect Backend on Sign In Page
+                  </Link>
                 )}
               </div>
             )}

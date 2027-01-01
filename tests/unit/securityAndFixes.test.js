@@ -11,7 +11,7 @@ import {
 } from '../../server/utils/urlValidator.js';
 import { verifyResumeMagicBytes } from '../../server/middleware/upload.js';
 import { safeExternalHref, deriveJobFromUrl } from '../../client/src/utils/urlUtils.js';
-import { normalizeApiOrigin } from '../../client/src/utils/envUtils.js';
+import { normalizeApiOrigin, validateCustomApiOrigin } from '../../client/src/utils/envUtils.js';
 import { parseAllowedOrigins } from '../../server/app.js';
 import { getAuthCookieOptions } from '../../server/routes/authRoutes.js';
 import { Integration } from '../../server/models/Integration.js';
@@ -479,6 +479,16 @@ describe('Step 2 Security & Validation Unit Tests', () => {
     expect(normalizeApiOrigin('  https://api.example.com/  ')).toBe('https://api.example.com');
     expect(normalizeApiOrigin('https://api.example.com/api')).toBe('https://api.example.com');
     expect(normalizeApiOrigin('https://api.example.com/api///')).toBe('https://api.example.com');
+
+    expect(validateCustomApiOrigin('https://jobpilot-ai-api.onrender.com/api/')).toEqual({
+      valid: true,
+      origin: 'https://jobpilot-ai-api.onrender.com',
+      error: '',
+    });
+    expect(validateCustomApiOrigin('http://localhost:5001/').valid).toBe(true);
+    expect(validateCustomApiOrigin('http://insecure.example.com').valid).toBe(false);
+    expect(validateCustomApiOrigin('javascript:alert(1)').valid).toBe(false);
+    expect(validateCustomApiOrigin('https://user:pass@api.example.com').valid).toBe(false);
 
     const origins = parseAllowedOrigins(
       'https://vishnu6301382491-dev.github.io/Job-Pilot-AI/, https://app.example.com/'
